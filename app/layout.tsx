@@ -20,6 +20,9 @@ export const metadata: Metadata = {
     default: `${company.name} — ${company.tagline}`,
     template: `%s · ${company.name}`,
   },
+  // Situs demo: konsisten dengan /portal dan /admin. Tanpa ini seluruh halaman
+  // publik terindeks sebagai operator umrah fiktif.
+  robots: { index: false, follow: false },
   description:
     "Katalog paket Umroh & Haji Khusus dengan jarak hotel ke masjid yang ditampilkan dalam meter, bukan klaim samar. Situs demo.",
 };
