@@ -97,14 +97,129 @@ test("all eight roles enter without credentials and land on their own home", asy
     OPERATIONS: /^Operasional hari ini, Wulan$/, AGENT: /^Assalamu'alaikum, Ahmad$/, TOUR_LEADER: /^Assalamu'alaikum, Harun$/, PILGRIM: /^Assalamu'alaikum, Nur$/,
   };
   await page.goto("/admin/login");
-  await expect(page.getByRole("heading", { name: "Pilih Akses Demo" })).toBeVisible();
-  await expect(page.locator(".gateway-card")).toHaveCount(8);
+  await expect(page.locator(".gateway[data-ready=true]")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Masuk ke Hasta" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Tim kantor/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Masuk sebagai")).toHaveValue("OWNER");
+  await expect(page.getByRole("button", { name: "Masuk ke dashboard", exact: true })).toBeVisible();
+  await expect(page.locator("input[type=email], input[type=password]")).toHaveCount(0);
   for (const role of roleIds) {
     await enterAs(page, role);
     await expect(page.getByRole("heading", { level: 1, name: headings[role] })).toBeVisible();
     await expect(page.locator(".role-pill")).toContainText(roles[role].shell === "portal" ? "Demo" : roles[role].shortLabel);
   }
   expect(errors).toEqual([]);
+});
+
+test("HT-SC-01B: access category switching, role-to-persona compatibility, guide, website link and responsive layout", async ({ page }) => {
+  await page.goto("/admin/login");
+  await expect(page.locator(".gateway[data-ready=true]")).toBeVisible();
+
+  const officeBtn = page.getByRole("button", { name: /^Tim kantor/ });
+  const portalBtn = page.getByRole("button", { name: /^Portal/ });
+  const readCardStyle = (locator: typeof officeBtn) =>
+    locator.evaluate(el => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, border: s.borderColor, shadow: s.boxShadow };
+    });
+
+  // D02: Concise demo disclaimer copy.
+  await expect(page.getByText("Lingkungan demo", { exact: true })).toBeVisible();
+  await expect(page.getByText("Data simulasi. Tidak memerlukan email atau kata sandi.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Akses demo · bukan autentikasi produksi", { exact: true })).toBeVisible();
+
+  // D03: Fixed-persona card hides internal USR-* identifiers while retaining name & role label.
+  const fixedPersonaCard = page.locator("[aria-labelledby='gateway-persona-label']");
+  await expect(fixedPersonaCard).toContainText("Zainal Abidin");
+  await expect(fixedPersonaCard).toContainText("Owner / Direktur");
+  await expect(fixedPersonaCard).not.toContainText("USR-4");
+
+  // D01: Initial Tim kantor selected state & neutral Portal state.
+  await expect(officeBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(portalBtn).toHaveAttribute("aria-pressed", "false");
+  expect(await readCardStyle(officeBtn)).toEqual({ bg: "rgb(237, 242, 233)", border: "rgb(72, 116, 90)", shadow: "rgb(72, 116, 90) 0px 0px 0px 1px inset" });
+  expect(await readCardStyle(portalBtn)).toEqual({ bg: "rgb(255, 255, 255)", border: "rgb(216, 222, 213)", shadow: "none" });
+
+  // D01: Repeated access category switching updates visual & aria-pressed states in lockstep.
+  const roleSelect = page.getByLabel("Masuk sebagai");
+  await expect(roleSelect.locator("option")).toHaveCount(5);
+  await portalBtn.click();
+  await expect(portalBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(officeBtn).toHaveAttribute("aria-pressed", "false");
+  expect(await readCardStyle(portalBtn)).toEqual({ bg: "rgb(237, 242, 233)", border: "rgb(72, 116, 90)", shadow: "rgb(72, 116, 90) 0px 0px 0px 1px inset" });
+  expect(await readCardStyle(officeBtn)).toEqual({ bg: "rgb(255, 255, 255)", border: "rgb(216, 222, 213)", shadow: "none" });
+  await expect(roleSelect.locator("option")).toHaveCount(3);
+  await expect(roleSelect).toHaveValue("AGENT");
+  await expect(page.getByRole("button", { name: "Masuk ke portal", exact: true })).toBeVisible();
+
+  // Hovering unselected card does not tint it green.
+  await officeBtn.hover();
+  expect(await readCardStyle(officeBtn)).toEqual({ bg: "rgb(255, 255, 255)", border: "rgb(158, 179, 163)", shadow: "none" });
+  await page.mouse.move(0, 0);
+
+  // Keyboard switching back and forth preserves focus & syncs state.
+  await officeBtn.focus();
+  await expect(officeBtn).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(officeBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(portalBtn).toHaveAttribute("aria-pressed", "false");
+  expect(await readCardStyle(officeBtn)).toEqual({ bg: "rgb(237, 242, 233)", border: "rgb(72, 116, 90)", shadow: "rgb(72, 116, 90) 0px 0px 0px 1px inset" });
+  expect(await readCardStyle(portalBtn)).toEqual({ bg: "rgb(255, 255, 255)", border: "rgb(216, 222, 213)", shadow: "none" });
+
+  await portalBtn.focus();
+  await page.keyboard.press("Space");
+  await expect(portalBtn).toHaveAttribute("aria-pressed", "true");
+  expect(await readCardStyle(portalBtn)).toEqual({ bg: "rgb(237, 242, 233)", border: "rgb(72, 116, 90)", shadow: "rgb(72, 116, 90) 0px 0px 0px 1px inset" });
+  expect(await readCardStyle(officeBtn)).toEqual({ bg: "rgb(255, 255, 255)", border: "rgb(216, 222, 213)", shadow: "none" });
+
+  // D03: Agent persona selection preserves full list and AGT-* business reference codes.
+  const personaSelect = page.getByLabel("Akun demo");
+  await expect(personaSelect.locator("option")).toHaveCount(10);
+  await expect(personaSelect.locator("option").first()).toContainText("AGT-001");
+  await personaSelect.selectOption("AGT-002");
+  await expect(page.locator("#gateway-persona-meta")).toContainText("Senior Agent");
+
+  // D03: Tour Leader fixed persona card hides internal USR-6 identifier.
+  await roleSelect.selectOption("TOUR_LEADER");
+  await expect(page.getByRole("combobox", { name: "Akun demo" })).toHaveCount(0);
+  await expect(fixedPersonaCard).toContainText("Ust. Harun Rasyid");
+  await expect(fixedPersonaCard).toContainText("Tour Leader");
+  await expect(fixedPersonaCard).not.toContainText("USR-6");
+
+  // D03: Jamaah persona selection preserves full active-booking list and JMH-* business codes.
+  await roleSelect.selectOption("PILGRIM");
+  await expect(page.getByLabel("Akun demo").locator("option")).toHaveCount(51);
+  await page.getByLabel("Akun demo").selectOption("JMH-10288");
+  await expect(page.getByLabel("Akun demo").locator("option:checked")).toContainText("JMH-10288");
+  await page.getByLabel("Akun demo").selectOption("JMH-10283");
+  await expect(page.locator("#gateway-persona-meta")).toContainText("BK-2026003");
+
+  // Switching back to Tim kantor restores compatible office role without resetting demo data.
+  await officeBtn.click();
+  await expect(roleSelect).toHaveValue("OWNER");
+  await expect(page.getByRole("button", { name: "Masuk ke dashboard", exact: true })).toBeVisible();
+
+  // Inline Panduan demo toggle.
+  const guideButton = page.getByRole("button", { name: "Panduan demo", exact: true });
+  await expect(guideButton).toHaveAttribute("aria-expanded", "false");
+  await guideButton.click();
+  await expect(guideButton).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#gateway-demo-guide")).toBeVisible();
+
+  // Responsive checks across mobile, tablet and desktop widths.
+  for (const width of [320, 360, 390, 430, 768, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const noHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    expect(noHorizontalOverflow, `width ${width}`).toBe(true);
+    const brandVisible = await page.locator("aside[aria-label='Identitas Hasta']").isVisible();
+    expect(brandVisible, `brand visibility at ${width}`).toBe(width > 760);
+    const ctaBox = await page.getByRole("button", { name: "Masuk ke dashboard", exact: true }).boundingBox();
+    expect(ctaBox!.height, `CTA touch target at ${width}`).toBeGreaterThanOrEqual(44);
+  }
+
+  // Return to website link navigates to /.
+  await page.getByRole("link", { name: /Kembali ke Website/ }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("navigation permissions, AccessDenied, read-only modules and deep links", async ({ page }) => {

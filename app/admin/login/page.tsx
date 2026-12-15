@@ -4,7 +4,7 @@ import { getSession } from "@/lib/admin/auth";
 import { homeFor } from "@/lib/admin/access";
 import { DemoGateway } from "@/components/admin/DemoGateway";
 
-export const metadata: Metadata = { title: "Pilih Akses Demo" };
+export const metadata: Metadata = { title: "Masuk ke Hasta" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await getSession();

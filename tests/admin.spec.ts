@@ -71,7 +71,7 @@ test("login protection, every sidebar route, public routes and responsive shell"
   await page.goto("/admin/jamaah");
   await expect(page).toHaveURL(/\/admin\/login$/);
   // M3.1: role gateway replaces the credential form — no username/password inputs remain.
-  await expect(page.getByRole("heading", { name: "Pilih Akses Demo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Masuk ke Hasta" })).toBeVisible();
   await expect(page.locator("input[type=password], input[type=email]")).toHaveCount(0);
   await enterAs(page, "SUPERADMIN");
   await expect(page.getByRole("heading", { name: "Selamat pagi, Ahmad" })).toBeVisible();
