@@ -380,9 +380,9 @@ export type OperationalRisk = { departureId: string; ruleId: string; severity: "
 | 2 (current) | M2 | — | — | — |
 | 3 | M3.1 | — | `Staff.roleId?`; seed users `USR-4..6` | Add missing persona users (only if IDs unused); map existing users to `roleId` |
 | 4 | M3.2 | `careerRuleSets`, `careerSnapshots`, `agentHierarchyEvents` | `Agent.code/parentId/joinedAt/accountStatus/levelId`; `Booking.attribution?`; `Lead.agentId?` | Generate codes; `parentId=""` (or fixture tree only on fresh seed — decision); `levelId` from legacy `level` label; backfill `booking.attribution` from `jamaah.agentId` with `source:"MIGRATED"`, `lockedAt` = first verified payment date |
-| 5 | M3.3 | `commissionPolicies`, `commissionLedger`, `rewardPrograms`, `rewardAchievements`, `payouts` | — | Create fixture policy reproducing the legacy flat rate per agent; **no automatic historical payouts**: legacy `Agent.status = "Dibayar"` becomes one opening `ADJUSTMENT`+`Payout(PAID)` per agent only if decision D4 says so, otherwise ignored and labelled |
-| 6 | M4.1 | `documentEvents`, `documentRequirements`, `visaApplications` | `Departure.flightSegments?`, `hotels?` | as §6/§7 |
-| 7 | M4.2 | `tourLeaderAssignments`, `attendanceSessions`, `incidents`, `vehicles` | `Room.hotelName?/roomType?` | as §8; TL assignment fixture for the TL persona |
+| 5 (active) | HT-SC-02C Wave 2 | `tourLeaderAssignments`, `vehicles`, `attendanceSessions`, `incidents`, `itineraryProgress` | Targeted `BroadcastMessage` fields (`body`, `audience`, `departureId`, `status`, `createdBy`, `targetJamaahIds`) | Add TL assignments for active TL user, backfill per-departure `Vehicle`s from `jamaah.bus`, backfill `MANASIK` `AttendanceSession`s, init `incidents`/`itineraryProgress`, upgrade legacy `broadcasts` |
+| 6 (planned) | M3.3 | `commissionPolicies`, `commissionLedger`, `rewardPrograms`, `rewardAchievements`, `payouts` | — | Commission policies, ledger, rewards & payouts |
+| 7 (planned) | M4.1 | `documentEvents`, `documentRequirements`, `visaApplications` | `Departure.flightSegments?`, `hotels?` | Extended document & visa workflow audit |
 | 8 | M5.2 | — | Lead extensions | `ownerUserId` from `sales` name match |
 
 Every migration is a pure function `(state) => void` registered in `lib/admin/migrations.ts`, executed in order **before** `sameShape`, deterministic and idempotent, and covered by a saved-fixture test (pattern: `tests/m2.spec.ts` v1→v2). The storage key stays `hasta-workspace-m1.1` (changing it would silently orphan saved demos); only `version` increases.

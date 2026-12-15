@@ -1,6 +1,18 @@
 import { packages as catalog } from "../packages";
 import { company } from "../company";
-import type { Agent, Booking, DemoState, Jamaah, Lead } from "./types";
+import type {
+  Agent,
+  AttendanceSession,
+  Booking,
+  BroadcastMessage,
+  DemoState,
+  Incident,
+  ItineraryProgress,
+  Jamaah,
+  Lead,
+  TourLeaderAssignment,
+} from "./types";
+import { buildManasikAttendanceSessions, buildVehiclesFromState } from "@/lib/admin/field-operations";
 import { initializeInventory, type InventoryState } from "./inventory";
 import { createCostingSeed } from "./costing";
 import { createHajjSeed, hajjCostItems } from "./hajj";
@@ -23,7 +35,27 @@ export function createSeed(): DemoState {
   const selected = [1, 10, 0, 2, 6, 4, 3, 5];
   const departures = selected.map((index, i) => {
     const p = catalog[index], d = p.departures[0];
-    return { id: `UMR-${d.date.slice(2).replaceAll("-", "")}-${String.fromCharCode(65 + i)}`, packageId: p.id, date: d.date, capacity: i === 4 ? 25 : 45, airline: d.airline, flight: ["SV 817", "TK 57", "JT 110", "SV 823", "GA 980", "SV 819", "QR 957", "GA 982"][i], origin: "CGK", pnr: `HT${1026 + i}`, status: "Persiapan" as const, checks: { "Tiket pesawat": true, Hotel: true, Bus: i < 5, "Tour leader": true, Muthawwif: i < 6, Asuransi: true } };
+    const date = i === 6 ? "2026-09-29" : i === 7 ? "2026-09-10" : d.date;
+    const status = i === 6 ? ("Berangkat" as const) : i === 7 ? ("Selesai" as const) : ("Persiapan" as const);
+    return {
+      id: `UMR-${date.slice(2).replaceAll("-", "")}-${String.fromCharCode(65 + i)}`,
+      packageId: p.id,
+      date,
+      capacity: i === 4 ? 25 : 45,
+      airline: d.airline,
+      flight: ["SV 817", "TK 57", "JT 110", "SV 823", "GA 980", "SV 819", "QR 957", "GA 982"][i],
+      origin: "CGK",
+      pnr: `HT${1026 + i}`,
+      status,
+      checks: {
+        "Tiket pesawat": true,
+        Hotel: true,
+        Bus: i < 5 || i >= 6,
+        "Tour leader": i === 0 || i >= 6,
+        Muthawwif: i < 6 || i >= 6,
+        Asuransi: true,
+      },
+    };
   });
   const agentTree = [
     { name: "Ahmad Hidayat", parentId: "", code: "HASTA-AH01", level: "Coordinator", levelId: "CL-3", joinedAt: "2026-01-15" },
@@ -61,7 +93,7 @@ export function createSeed(): DemoState {
     }
     return list;
   };
-  const jamaah: Jamaah[] = names.map((name, i) => ({ ...newJamaah(`JMH-${10281 + i}`, name, `08000000${100 + i}`, i % 2 ? "Perempuan" : "Laki-laki"), email: `${name.toLowerCase().replaceAll(" ", ".")}@example.com`, city: cities[i % 6], birthPlace: cities[(i + 1) % 6], passportOffice: cities[i % 6], visaSubmitted: "2026-09-20", visaApproved: i % 8 && i % 5 ? "2026-09-25" : "", visaExpiry: i % 8 && i % 5 ? "2026-12-25" : "", address: `Jl. Melati No. ${i + 12}, ${cities[i % 6]}`, nik: `DEMO-${10281 + i}`, birthDate: `${1968 + i % 28}-0${1 + i % 9}-${String(10 + i % 18)}`, emergency: `Keluarga ${name.split(" ")[0]} · 08000000000`, passport: i % 9 === 0 ? "" : `DEMO-A${1000000 + i}`, passportIssue: "2022-06-15", passportExpiry: i % 11 === 0 ? "2027-01-10" : "2032-06-15", documents: Object.fromEntries(documentNames.map((n, k) => [n, i % 9 === 0 && n === "Paspor" ? "Belum ada" : (i + k) % 13 === 0 ? "Diunggah" : (i + k) % 17 === 0 ? "Belum ada" : "Terverifikasi"])) as Jamaah["documents"], visa: i % 8 === 0 ? "Belum diajukan" as const : i % 5 === 0 ? "Diproses" as const : "Disetujui" as const, visaNumber: i % 8 && i % 5 ? `DEMO-V${24001 + i}` : "", agentId: agents[i % agents.length].id, family: i < 4 ? "Keluarga Fauzi" : "", equipment: i % 4 === 0 ? [] : ["Koper Besar", "Tas Paspor", "Seragam Batik"], bus: i < 12 ? "Bus 01" : "" }));
+  const jamaah: Jamaah[] = names.map((name, i) => ({ ...newJamaah(`JMH-${10281 + i}`, name, `08000000${100 + i}`, i % 2 ? "Perempuan" : "Laki-laki"), email: `${name.toLowerCase().replaceAll(" ", ".")}@example.com`, city: cities[i % 6], birthPlace: cities[(i + 1) % 6], passportOffice: cities[i % 6], visaSubmitted: "2026-09-20", visaApproved: i % 8 && i % 5 ? "2026-09-25" : "", visaExpiry: i % 8 && i % 5 ? "2026-12-25" : "", address: `Jl. Melati No. ${i + 12}, ${cities[i % 6]}`, nik: `DEMO-${10281 + i}`, birthDate: `${1968 + i % 28}-0${1 + i % 9}-${String(10 + i % 18)}`, emergency: `Keluarga ${name.split(" ")[0]} · 08000000000`, passport: i % 9 === 0 ? "" : `DEMO-A${1000000 + i}`, passportIssue: "2022-06-15", passportExpiry: i % 11 === 0 ? "2027-01-10" : "2032-06-15", documents: Object.fromEntries(documentNames.map((n, k) => [n, i % 9 === 0 && n === "Paspor" ? "Belum ada" : (i + k) % 13 === 0 ? "Diunggah" : (i + k) % 17 === 0 ? "Belum ada" : "Terverifikasi"])) as Jamaah["documents"], visa: i % 8 === 0 ? "Belum diajukan" as const : i % 5 === 0 ? "Diproses" as const : "Disetujui" as const, visaNumber: i % 8 && i % 5 ? `DEMO-V${24001 + i}` : "", agentId: agents[i % agents.length].id, family: i < 4 ? "Keluarga Fauzi" : "", equipment: i % 4 === 0 ? [] : ["Koper Besar", "Tas Paspor", "Seragam Batik"], bus: i < 12 || (i >= 16 && (i % 7) + 1 >= 6) ? "Bus 01" : "" }));
   const bookings: Booking[] = jamaah.map((j, i) => {
     const d = departures[i < 16 ? 0 : (i % 7) + 1];
     const p = packages.find(p => p.id === d.packageId)!;
@@ -141,16 +173,170 @@ export function createSeed(): DemoState {
     bookings.push(b);
     payments.push({ id: "PAY-HAJ-" + (i + 1), bookingId: b.id, amount: 40000000, date: DEMO_TODAY, method: "Transfer bank", status: "Terverifikasi" });
   }
+  const tourLeaderAssignments: TourLeaderAssignment[] = [
+    { id: "TLA-1", departureId: departures[0].id, userId: "USR-6", role: "TOUR_LEADER", assignedAt: "2026-09-20T09:00:00Z", assignedBy: "USR-5", status: "ACTIVE" },
+    { id: "TLA-2", departureId: departures[6].id, userId: "USR-6", role: "TOUR_LEADER", assignedAt: "2026-09-18T10:00:00Z", assignedBy: "USR-5", status: "ACTIVE" },
+    { id: "TLA-3", departureId: departures[7].id, userId: "USR-6", role: "TOUR_LEADER", assignedAt: "2026-09-01T08:00:00Z", assignedBy: "USR-5", status: "ACTIVE" },
+  ];
+  const manasik = ["Manasik #1", "Manasik #2", "Technical Meeting", "Verifikasi Dokumen", "Airport Briefing"].map((name, i) => ({ id: `EVT-${i + 1}`, name, date: `2026-10-0${3 + i}`, time: "09:00", location: i === 4 ? "Terminal 3 Soekarno-Hatta" : "Aula Hasta Travel, Jakarta", speaker: "Ust. Abdullah Karim", departureId: departures[0].id, attendees: i === 0 ? jamaah.slice(0, 12).map(j => j.id) : [] }));
+  const activeMembers = (depId: string) => bookings.filter(b => b.departureId === depId && b.status === "Aktif").map(b => jamaah.find(j => j.id === b.jamaahId)!);
+  const dep6Members = activeMembers(departures[6].id);
+  const dep7Members = activeMembers(departures[7].id);
+  const vehicles = buildVehiclesFromState({ departures, bookings, jamaah });
+  const attendanceSessions: AttendanceSession[] = [
+    ...buildManasikAttendanceSessions({ manasik, departures, tourLeaderAssignments }),
+    {
+      id: "ATT-INPROG-BUS",
+      departureId: departures[6].id,
+      kind: "BUS_BOARDING",
+      refId: "",
+      title: "Keberangkatan Bus Madinah → Makkah",
+      scheduledAt: "2026-10-02",
+      takenBy: "USR-6",
+      takenAt: "2026-10-02T07:30:00Z",
+      records: dep6Members.map((j, idx) => ({
+        jamaahId: j.id,
+        status: idx === dep6Members.length - 1 ? "ABSENT" : idx === dep6Members.length - 2 ? "EXCUSED" : "PRESENT",
+        note: idx === dep6Members.length - 1 ? "Menunggu di lobi hotel bersama pendamping" : idx === dep6Members.length - 2 ? "Izin ke klinik hotel" : "",
+        at: "2026-10-02T07:30:00Z",
+        actorId: "USR-6",
+      })),
+    },
+    {
+      id: "ATT-INPROG-AIR",
+      departureId: departures[6].id,
+      kind: "AIRPORT_CHECKIN",
+      refId: "",
+      title: "Check-in Bandara CGK Terminal 3",
+      scheduledAt: "2026-09-29",
+      takenBy: "USR-6",
+      takenAt: "2026-09-29T06:00:00Z",
+      records: dep6Members.map(j => ({ jamaahId: j.id, status: "PRESENT", note: "Lengkap di gate", at: "2026-09-29T06:00:00Z", actorId: "USR-6" })),
+    },
+    {
+      id: "ATT-DONE-HOTEL",
+      departureId: departures[7].id,
+      kind: "HOTEL_CHECKIN",
+      refId: "",
+      title: "Check-in Hotel Makkah",
+      scheduledAt: "2026-09-14",
+      takenBy: "USR-6",
+      takenAt: "2026-09-14T16:00:00Z",
+      records: dep7Members.map(j => ({ jamaahId: j.id, status: "PRESENT", note: "", at: "2026-09-14T16:00:00Z", actorId: "USR-6" })),
+    },
+  ];
+  const incidents: Incident[] = [
+    {
+      id: "INC-101",
+      departureId: departures[6].id,
+      reportedBy: "USR-6",
+      reportedAt: "2026-10-01T14:20:00Z",
+      category: "HEALTH",
+      severity: "HIGH",
+      jamaahIds: dep6Members[0] ? [dep6Members[0].id] : [],
+      title: "Jamaah kelelahan setelah thawaf",
+      description: "Membutuhkan kursi roda tambahan dan istirahat di kamar hotel sebelum agenda ziarah berikutnya.",
+      status: "IN_PROGRESS",
+      updates: [
+        { at: "2026-10-01T14:20:00Z", actorId: "USR-6", note: "Laporan awal dikirim dari Masjidil Haram.", status: "OPEN" },
+        { at: "2026-10-01T15:05:00Z", actorId: "USR-5", note: "Tim Operasional berkoordinasi dengan petugas hotel untuk kursi roda cadangan.", status: "IN_PROGRESS" },
+      ],
+    },
+    {
+      id: "INC-102",
+      departureId: departures[0].id,
+      reportedBy: "USR-6",
+      reportedAt: "2026-10-02T08:10:00Z",
+      category: "DOCUMENT",
+      severity: "MEDIUM",
+      jamaahIds: jamaah[9] ? [jamaah[9].id] : [],
+      title: "Konfirmasi kecocokan nama tiket dan paspor",
+      description: "Satu jamaah memiliki pembaruan ejaan dua suku kata paspor sebelum penerbitan boarding group.",
+      status: "OPEN",
+      updates: [
+        { at: "2026-10-02T08:10:00Z", actorId: "USR-6", note: "Diteruskan ke Operasional untuk pengecekan PNR maskapai.", status: "OPEN" },
+      ],
+    },
+    {
+      id: "INC-103",
+      departureId: departures[7].id,
+      reportedBy: "USR-6",
+      reportedAt: "2026-09-12T19:00:00Z",
+      category: "LOST_ITEM",
+      severity: "LOW",
+      jamaahIds: dep7Members[0] ? [dep7Members[0].id] : [],
+      title: "Tas paspor tertinggal di lobi hotel Madinah",
+      description: "Tas tertinggal saat check-out menuju stasiun kereta.",
+      status: "RESOLVED",
+      updates: [
+        { at: "2026-09-12T19:00:00Z", actorId: "USR-6", note: "Dilaporkan ke resepsionis hotel.", status: "OPEN" },
+        { at: "2026-09-12T19:45:00Z", actorId: "USR-5", note: "Ditemukan oleh concierge hotel dan dikembalikan langsung kepada jamaah.", status: "RESOLVED" },
+      ],
+    },
+  ];
+  const itineraryProgress: ItineraryProgress[] = [
+    { id: `${departures[6].id}-D1`, departureId: departures[6].id, day: 1, status: "SELESAI", updatedAt: "2026-09-29T21:00:00Z", updatedBy: "USR-6", jamaahUpdate: "Rombongan tiba dengan selamat.", internalNote: "Semua koper terdistribusi." },
+    { id: `${departures[6].id}-D2`, departureId: departures[6].id, day: 2, status: "SELESAI", updatedAt: "2026-09-30T20:00:00Z", updatedBy: "USR-6", jamaahUpdate: "Ziarah dalam Masjid Nabawi terlaksana sesuai jadwal.", internalNote: "" },
+    { id: `${departures[6].id}-D3`, departureId: departures[6].id, day: 3, status: "SELESAI", updatedAt: "2026-10-01T18:30:00Z", updatedBy: "USR-6", jamaahUpdate: "Persiapan ihram untuk bergeser ke Makkah.", internalNote: "1 jamaah memakai kursi roda pendampingan." },
+    { id: `${departures[6].id}-D4`, departureId: departures[6].id, day: 4, status: "BERJALAN", updatedAt: "2026-10-02T08:00:00Z", updatedBy: "USR-6", jamaahUpdate: "Check-out menuju stasiun/bus sesuai titik kumpul lobi pukul 08:30.", internalNote: "Pantau presensi bus sebelum berangkat." },
+    { id: `${departures[0].id}-D1`, departureId: departures[0].id, day: 1, status: "TERJADWAL", updatedAt: "2026-10-02T09:00:00Z", updatedBy: "USR-6", jamaahUpdate: "Titik kumpul Terminal 3 Soekarno-Hatta 4 jam sebelum keberangkatan.", internalNote: "Konfirmasi ulang pembagian ID Card." },
+  ];
+  const broadcasts: BroadcastMessage[] = [
+    {
+      id: "BC-101",
+      title: "Titik kumpul & pemeriksaan paspor keberangkatan 7 Okt",
+      body: "Assalamu'alaikum jamaah rombongan Oktober. Mohon hadir di Aula Terminal 3 CGK 4 jam sebelum terbang sambil membawa paspor asli, kartu vaksin, dan mengenakan seragam batik Hasta.",
+      channel: "WhatsApp",
+      audience: "DEPARTURE",
+      departureId: departures[0].id,
+      status: "PUBLISHED",
+      date: DEMO_TODAY,
+      createdBy: "USR-5",
+      recipients: activeMembers(departures[0].id).length,
+      targetJamaahIds: [],
+    },
+    {
+      id: "BC-102",
+      title: "Briefing operasional Tour Leader periode Oktober",
+      body: "Pastikan seluruh sesi presensi bandara dan naik bus dicatat maksimal 30 menit setelah jadwal kumpul, serta laporkan setiap insiden kesehatan atau bagasi melalui portal lapangan.",
+      channel: "WhatsApp",
+      audience: "TOUR_LEADER",
+      departureId: "",
+      status: "PUBLISHED",
+      date: DEMO_TODAY,
+      createdBy: "USR-5",
+      recipients: 1,
+      targetJamaahIds: [],
+    },
+    {
+      id: "BC-103",
+      title: "Draft pengingat pelunasan internal",
+      body: "Pesan konsep internal tim Finance dan Operasional — belum dipublikasikan ke portal.",
+      channel: "WhatsApp",
+      audience: "ALL_JAMAAH",
+      departureId: "",
+      status: "DRAFT",
+      date: DEMO_TODAY,
+      createdBy: "USR-5",
+      recipients: bookings.filter(b => b.status === "Aktif").length,
+      targetJamaahIds: [],
+    },
+  ];
   const state: Omit<DemoState, keyof InventoryState> & Pick<Parameters<typeof initializeInventory>[0], "inventory"> = {
     ...costingSeed, hajjPackages,
     packages, departures, jamaah, bookings, payments, leads, agents,
     careerRuleSets: [createDefaultCareerRuleSet()],
     careerSnapshots: [],
     agentHierarchyEvents: [],
+    tourLeaderAssignments,
+    vehicles,
+    attendanceSessions,
+    incidents,
+    itineraryProgress,
     rooms: departures.flatMap(d => ["Makkah", "Madinah"].flatMap(hotel => Array.from({ length: 4 }, (_, i) => ({ id: `${d.id}-${hotel}-${i}`, departureId: d.id, hotel: hotel as "Makkah" | "Madinah", number: String(1201 + i), capacity: i < 2 ? 4 : i === 2 ? 3 : 2, gender: i % 2 ? "Perempuan" as const : "Laki-laki" as const, jamaahIds: bookings.filter(b => b.departureId === d.id).map(b => jamaah.find(j => j.id === b.jamaahId)!).filter(j => j.gender === (i % 2 ? "Perempuan" : "Laki-laki")).slice(i < 2 ? 0 : 3, i < 2 ? 3 : 4).map(j => j.id) })))),
     expenses: departures.flatMap((d, i) => ["Tiket pesawat", "Hotel", "Visa", "Transportasi", "Katering", "Pembimbing", "Handling", "Perlengkapan", "Marketing", "Lainnya"].map((category, k) => ({ id: `EXP-${i}-${k}`, departureId: d.id, category, vendor: [d.airline, "Al Haramain Hospitality", "Nusantara Visa Services", "Al Noor Transport"][k % 4], amount: [90000000, 45000000, 12000000, 8000000, 6500000, 4000000, 2000000, 4000000, 1500000, 1000000][k] * (i === 0 ? 1 : 0.25), date: "2026-09-28", status: k % 3 === 0 ? "Menunggu" as const : "Dibayar" as const }))),
     inventory: ["Koper Besar", "Koper Kabin", "Tas Paspor", "Kain Ihram", "Mukena", "Seragam Batik", "Buku Manasik", "ID Card", "Luggage Tag"].map((name, i) => ({ id: `ITM-${i + 1}`, name, stock: i === 6 ? 42 : 80 + i * 5, minimum: 25 })),
-    manasik: ["Manasik #1", "Manasik #2", "Technical Meeting", "Verifikasi Dokumen", "Airport Briefing"].map((name, i) => ({ id: `EVT-${i + 1}`, name, date: `2026-10-0${3 + i}`, time: "09:00", location: i === 4 ? "Terminal 3 Soekarno-Hatta" : "Aula Hasta Travel, Jakarta", speaker: "Ust. Abdullah Karim", departureId: departures[0].id, attendees: i === 0 ? jamaah.slice(0, 12).map(j => j.id) : [] })),
+    manasik,
     activities: [{ id: "ACT-1", date: "2026-10-02T09:42:00+07:00", user: "Rina Amelia", module: "Dokumen", action: "Mengunggah paspor Rina Amelia" }, { id: "ACT-2", date: "2026-10-02T09:15:00+07:00", user: "Finance", module: "Pembayaran", action: "Memverifikasi pelunasan Siti Rahmawati" }, { id: "ACT-3", date: "2026-10-01T16:30:00+07:00", user: "Operations", module: "Keberangkatan", action: "Mengonfirmasi alokasi hotel rombongan Oktober" }],
     notifications: [{ id: "N-1", category: "Dokumen", title: "Paspor membutuhkan perhatian", text: "Periksa kelengkapan dan masa berlaku sebelum keberangkatan.", href: "/admin/dokumen", read: false }, { id: "N-2", category: "Pembayaran", title: "Pembayaran menunggu verifikasi", text: "Cocokkan bukti transfer dengan invoice jamaah.", href: "/admin/pembayaran", read: false }, { id: "N-3", category: "Keberangkatan", title: "Persiapan rombongan Oktober", text: "Tinjau kesiapan manifest, kamar, dan manasik.", href: "/admin/keberangkatan", read: false }, { id: "N-4", category: "Inventory", title: "Periksa stok buku manasik", text: "Pastikan perlengkapan cukup untuk seluruh jamaah aktif.", href: "/admin/perlengkapan", read: true }, { id: "N-5", category: "Visa", title: "Status visa diperbarui", text: "Visa yang disetujui tersedia di pusat dokumen.", href: "/admin/dokumen", read: true }, { id: "N-6", category: "Sistem", title: "Selamat datang di Hasta Workspace", text: "Jelajahi alur operasional melalui akun demo.", href: "/admin/dashboard", read: true }],
     cms: [
@@ -163,7 +349,7 @@ export function createSeed(): DemoState {
     ],
     users: [{ id: "USR-1", name: "Ahmad", email: "demo@hasta.example", role: "Super Admin", roleId: "SUPERADMIN", active: true }, { id: "USR-2", name: "Rina Amelia", email: "rina@hasta.example", role: "Sales", roleId: "SALES_CS", active: true }, { id: "USR-3", name: "Fajar Hidayat", email: "fajar@hasta.example", role: "Finance", roleId: "FINANCE", active: true }, ...personaUsers.map(u => ({ ...u }))],
     permissions: { Owner: ["Dashboard", "Jamaah", "Pembayaran", "Pengeluaran", "Laporan", "Edit Paket", "Kelola User"], "Super Admin": ["Dashboard", "Jamaah", "Pembayaran", "Pengeluaran", "Laporan", "Edit Paket", "Kelola User"], Operations: ["Dashboard", "Jamaah", "Edit Paket"], Finance: ["Dashboard", "Jamaah", "Pembayaran", "Pengeluaran", "Laporan"], Sales: ["Dashboard", "Jamaah"], "Document Officer": ["Dashboard", "Jamaah"], "Tour Leader": ["Dashboard", "Jamaah"] },
-    settings: { name: company.name, license: company.licensePPIU, address: company.address.street, phone: "08000000000", email: "info@hasta.example", website: "https://hasta-travel-umroh.vercel.app", branches: "Jakarta, Bandung, Surabaya", bank: company.bank.name, account: company.bank.accountNumber, accountHolder: company.bank.accountHolder, color: "#f0a62b", notifications: "Aktif", documents: documentNames.join(", "), room: "Quad", duration: "9", session: "8 jam" }, broadcasts: [],
+    settings: { name: company.name, license: company.licensePPIU, address: company.address.street, phone: "08000000000", email: "info@hasta.example", website: "https://hasta-travel-umroh.vercel.app", branches: "Jakarta, Bandung, Surabaya", bank: company.bank.name, account: company.bank.accountNumber, accountHolder: company.bank.accountHolder, color: "#f0a62b", notifications: "Aktif", documents: documentNames.join(", "), room: "Quad", duration: "9", session: "8 jam" }, broadcasts,
   };
   return { ...state, ...initializeInventory(state) };
 }

@@ -5,6 +5,7 @@ import { leadStages } from "@/content/admin/types";
 import { DEMO_TODAY } from "@/content/admin/seed";
 import { roles } from "@/content/admin/roles";
 import { bookingFor, dateLabel, documentPercent, members, outstanding, packageForBooking, paid, paymentStatus, readiness, validPassport } from "@/lib/admin/model";
+import { activeTourLeaderAssignment, assignedTourLeaderUser } from "@/lib/admin/field-operations";
 import { calculateCosting, costingMoney, costingPercent, costingTargets, latestCosting } from "@/lib/admin/costing";
 import { kitReady } from "@/lib/admin/inventory";
 import { rupiah, rupiahSingkat } from "@/lib/format";
@@ -35,6 +36,14 @@ export function OwnerDashboard() {
   });
   const drafts = costings.filter(x => x.c.status === "Draft").length;
   const agentsPending = state.agents.filter(a => a.status === "Menunggu").length;
+  const inProgressDeps = state.departures.filter(d => d.status === "Berangkat");
+  const openIncidents = (state.incidents ?? []).filter(i => i.status !== "RESOLVED");
+  const highIncidents = openIncidents.filter(i => i.severity === "HIGH");
+  const attendanceAbsent = (state.attendanceSessions ?? []).reduce(
+    (sum, s) => sum + s.records.filter(r => r.status === "ABSENT").length,
+    0,
+  );
+  const unassignedTlDeps = upcoming.filter(d => !activeTourLeaderAssignment(state, d.id));
   return <>
     <Header title={`Ringkasan eksekutif, ${firstName}`} description="Posisi penjualan, kas, dan kesiapan perjalanan dari data demo yang sama dengan seluruh tim." />
     <div className="admin-stats six">
@@ -42,17 +51,18 @@ export function OwnerDashboard() {
       <Stat label="Dana terverifikasi" value={rupiahSingkat(collected)} detail="Pembayaran terverifikasi" icon={<CircleCheck />} />
       <Stat label="Piutang jamaah" value={rupiahSingkat(contract - collected)} detail={`${active.filter(b => outstanding(state, b) > 0).length} invoice belum lunas`} icon={<Wallet />} />
       <Stat label="Menunggu verifikasi" value={pending.length} detail={rupiahSingkat(pending.reduce((n, p) => n + p.amount, 0))} icon={<Clock3 />} />
-      <Stat label="Keberangkatan persiapan" value={upcoming.length} detail="Rombongan Umrah terjadwal" icon={<Plane />} />
-      <Stat label="HPP masih draft" value={drafts} detail={`dari ${costings.length} costing aktif`} icon={<Scale />} />
+      <Stat label="Rombongan aktif" value={upcoming.length + inProgressDeps.length} detail={`${inProgressDeps.length} berjalan · ${upcoming.length} persiapan`} icon={<Plane />} />
+      <Stat label="Insiden & eksepsi" value={openIncidents.length} detail={`${highIncidents.length} prioritas tinggi · ${attendanceAbsent} tidak hadir`} icon={<FileWarning />} />
     </div>
     <div className="dashboard-grid">
       <Panel title="Kesiapan keberangkatan" subtitle="Dihitung dari pembayaran, dokumen, visa, kamar, manasik, dan perlengkapan" action={<Link href="/admin/keberangkatan" className="text-button">Semua →</Link>}>
-        <div className="table-scroll"><table><thead><tr><th>Keberangkatan</th><th>Jamaah</th><th>Kesiapan</th></tr></thead><tbody>{upcoming.slice(0, 6).map(d => <tr key={d.id}><td><Link className="text-button" href={`/admin/keberangkatan/${d.id}`}>{d.id}</Link><small>{dateLabel(d.date)}</small></td><td>{members(state, d.id).length} / {d.capacity}</td><td style={{ minWidth: 120 }}><Progress value={readiness(state, d.id).percent} label={`${readiness(state, d.id).percent}%`} /></td></tr>)}</tbody></table></div>
+        <div className="table-scroll"><table><thead><tr><th>Keberangkatan</th><th>Jamaah</th><th>Kesiapan</th></tr></thead><tbody>{[...inProgressDeps, ...upcoming].slice(0, 6).map(d => <tr key={d.id}><td><Link className="text-button" href={`/admin/keberangkatan/${d.id}`}>{d.id}</Link><small>{dateLabel(d.date)} · {d.status}</small></td><td>{members(state, d.id).length} / {d.capacity}</td><td style={{ minWidth: 120 }}><Progress value={readiness(state, d.id).percent} label={`${readiness(state, d.id).percent}%`} /></td></tr>)}</tbody></table></div>
       </Panel>
       <Panel title="Perlu keputusan" subtitle="Antrean yang menunggu peran lain atau persetujuan Anda">
         <div className="alert-list">
           <QueueLink href="/admin/pembayaran" icon={Clock3} title={`${pending.length} pembayaran menunggu verifikasi`} sub="Diverifikasi oleh Finance" />
           <QueueLink href="/admin/hpp" icon={Scale} title={`${drafts} costing HPP belum final`} sub="Finalisasi oleh Owner atau Superadmin" />
+          <QueueLink href={openIncidents[0] ? `/admin/keberangkatan/${openIncidents[0].departureId}` : "/admin/keberangkatan"} icon={FileWarning} title={`${openIncidents.length} insiden lapangan aktif`} sub={`${highIncidents.length} prioritas tinggi · ${attendanceAbsent} eksepsi presensi · ${unassignedTlDeps.length} belum ada Tour Leader`} />
           <QueueLink href="/admin/komisi" icon={Users} title={`${agentsPending} agen dengan komisi menunggu`} sub="Model komisi saat ini (estimasi per jamaah)" />
         </div>
       </Panel>
@@ -144,6 +154,12 @@ export function OperationsDashboard() {
   const next = upcoming[0];
   const nextReady = next ? readiness(state, next.id) : null;
   const events = state.manasik.filter(e => e.date >= DEMO_TODAY).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+  const openIncidents = (state.incidents ?? []).filter(i => i.status !== "RESOLVED");
+  const unassignedTl = upcoming.filter(d => !assignedTourLeaderUser(state, d.id));
+  const attendanceExceptions = (state.attendanceSessions ?? []).reduce(
+    (sum, s) => sum + s.records.filter(r => r.status === "ABSENT").length,
+    0,
+  );
   return <>
     <Header title={`Operasional hari ini, ${firstName}`} description="Kesiapan rombongan, dokumen & visa, manifest, dan perlengkapan jamaah." />
     <div className="admin-stats six">
@@ -151,8 +167,8 @@ export function OperationsDashboard() {
       <Stat label="Dokumen perlu verifikasi" value={toVerify.length} detail="Jamaah dengan unggahan baru" icon={<FileWarning />} />
       <Stat label="Paspor perlu ditinjau" value={passports.length} detail="Kosong / masa berlaku singkat" icon={<FileWarning />} />
       <Stat label="Visa dalam proses" value={visaInProcess.length} detail="Diajukan atau diproses" icon={<Clock3 />} />
-      <Stat label="Kit belum lengkap" value={kitsOpen.length} detail="Booking aktif tanpa serah terima lengkap" icon={<PackageCheck />} />
-      <Stat label="Kegiatan mendatang" value={events.length} detail="Manasik & briefing" icon={<CalendarDays />} />
+      <Stat label="Insiden lapangan" value={openIncidents.length} detail={`${attendanceExceptions} jamaah tidak hadir di sesi`} icon={<PackageCheck />} />
+      <Stat label="Belum ada Tour Leader" value={unassignedTl.length} detail={`${kitsOpen.length} kit belum selesai`} icon={<CalendarDays />} />
     </div>
     <div className="dashboard-grid">
       <Panel title="Kesiapan per rombongan" action={<Link href="/admin/manifest" className="text-button">Manifest →</Link>}>
@@ -166,6 +182,7 @@ export function OperationsDashboard() {
       <Panel title="Antrean kerja" subtitle="Langsung ke modul terkait">
         <div className="alert-list">
           <QueueLink href="/admin/dokumen" icon={FileWarning} title={`${toVerify.length} jamaah menunggu verifikasi dokumen`} sub="Periksa unggahan dan setujui atau tolak" />
+          <QueueLink href={openIncidents[0] ? `/admin/keberangkatan/${openIncidents[0].departureId}` : "/admin/keberangkatan"} icon={FileWarning} title={`${openIncidents.length} insiden menunggu tindak lanjut`} sub={unassignedTl.length ? `${unassignedTl.length} keberangkatan menunggu penugasan Tour Leader` : "Pantau presensi & tindak lanjut"} />
           <QueueLink href="/admin/perlengkapan" icon={PackageCheck} title={`${kitsOpen.length} booking belum menerima kit lengkap`} sub="Alokasi dan serah terima perlengkapan" />
           <QueueLink href="/admin/rooming" icon={Users} title="Atur rooming list" sub={next ? `${members(state, next.id).length} jamaah pada ${next.id}` : "Pilih keberangkatan"} />
         </div>

@@ -371,7 +371,7 @@ test("persona selection and mobile-first portal shells", async ({ page }, testIn
   await enterAs(page, "AGENT", "AGT-002");
   await expect(page.getByRole("heading", { level: 1, name: "Assalamu'alaikum, Fitria" })).toBeVisible();
   await enterAs(page, "TOUR_LEADER");
-  await expect(page.getByRole("heading", { name: "Belum ada penugasan keberangkatan" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Assalamu'alaikum, Harun/ })).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(page.getByRole("navigation", { name: "Navigasi bawah" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Navigasi portal" })).toHaveCount(0);

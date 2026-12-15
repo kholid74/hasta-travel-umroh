@@ -4,7 +4,7 @@ import { CalendarClock, Info, LogOut, Repeat2, UserRound } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 import { roles, type UserRole } from "@/content/admin/roles";
 import { useDemo } from "@/components/admin/Store";
-import { Badge, Fields, SimulationDate } from "@/components/admin/ui";
+import { Fields } from "@/components/admin/ui";
 import { AgentHome, AgentJamaah, AgentKarier, AgentLeads, AgentTim } from "./AgentPortal";
 import {
   PilgrimDokumen,
@@ -14,17 +14,23 @@ import {
   PilgrimPerlengkapan,
   PilgrimProfil,
 } from "./PilgrimPortal";
+import {
+  TourLeaderHome,
+  TourLeaderInsiden,
+  TourLeaderItinerary,
+  TourLeaderPengumuman,
+  TourLeaderPerlengkapan,
+  TourLeaderPresensi,
+  TourLeaderRiwayat,
+  TourLeaderRombongan,
+} from "./TourLeaderPortal";
 
-/** Planned portal features delivered in subsequent waves (Wave 2 Tour Leader, Wave 3 Commissions). */
+/** Planned portal features deferred to Wave 3 (M3.3 Agent commissions & payouts). */
 const upcoming: Record<UserRole, Record<string, { title: string; text: string; milestone: string }>> = {
   AGENT: {
     komisi: { title: "Komisi & payout", text: "Riwayat komisi per booking, persetujuan, dan bukti payout simulasi.", milestone: "M3.3" },
   },
-  TOUR_LEADER: {
-    rombongan: { title: "Rombongan", text: "Manifest ringkas, kamar, dan bus untuk keberangkatan yang ditugaskan kepada Anda.", milestone: "M4.2" },
-    presensi: { title: "Presensi", text: "Presensi bandara, bus, dan kegiatan langsung dari ponsel.", milestone: "M4.2" },
-    insiden: { title: "Laporan insiden", text: "Catat dan pantau kejadian di lapangan bersama tim operasional.", milestone: "M4.2" },
-  },
+  TOUR_LEADER: {},
   PILGRIM: {},
   SUPERADMIN: {}, OWNER: {}, SALES_CS: {}, FINANCE: {}, OPERATIONS: {},
 };
@@ -36,7 +42,7 @@ function ComingSoon({ title, text, milestone }: { title: string; text: string; m
       <span className="admin-badge neutral"><span className="badge-dot" />Segera hadir · {milestone}</span>
       <h1 id="soon-title">{title}</h1>
       <p>{text}</p>
-      <p className="muted">Fitur ini dijadwalkan pada milestone {milestone}. Belum ada data yang ditampilkan agar demo tidak menampilkan angka buatan.</p>
+      <p className="muted">Fitur ini dijadwalkan pada fase lanjutan. Belum ada data yang ditampilkan agar demo tidak menampilkan angka buatan.</p>
     </section>
   );
 }
@@ -59,6 +65,17 @@ function More() {
           </div>
         </section>
       )}
+      {access.role === "TOUR_LEADER" && (
+        <section className="portal-card">
+          <h2>Menu lapangan lainnya</h2>
+          <div style={{ display: "grid", gap: 8, justifyItems: "start" }}>
+            <Link className="text-button" href="/portal/tour-leader/itinerary">Pelaksanaan itinerary harian →</Link>
+            <Link className="text-button" href="/portal/tour-leader/perlengkapan">Perlengkapan & kontak operasional →</Link>
+            <Link className="text-button" href="/portal/tour-leader/pengumuman">Pengumuman rombongan →</Link>
+            <Link className="text-button" href="/portal/tour-leader/riwayat">Riwayat penugasan keberangkatan →</Link>
+          </div>
+        </section>
+      )}
       {access.role === "PILGRIM" && (
         <section className="portal-card">
           <h2>Layanan jamaah lainnya</h2>
@@ -76,38 +93,6 @@ function More() {
         <Info size={13} aria-hidden="true" style={{ display: "inline", marginRight: 6 }} />
         Akses demo tanpa kata sandi, bukan keamanan produksi. Data fiktif tersimpan di browser ini.
       </p>
-    </>
-  );
-}
-
-function TourLeaderHome() {
-  const { actor } = useDemo();
-  return (
-    <>
-      <section className="portal-hero">
-        <span className="eyebrow">PORTAL TOUR LEADER</span>
-        <h1>Assalamu&apos;alaikum, {actor.name.replace(/^Ust\.\s+/, "").split(" ")[0]}</h1>
-        <p>{actor.id}</p>
-        <SimulationDate className="on-dark" />
-      </section>
-      <section className="portal-card">
-        <h2>Belum ada penugasan keberangkatan</h2>
-        <p className="muted">
-          Penugasan tour leader ke rombongan dibuat oleh tim Operasional mulai milestone M4.2. Saat ini nama tour leader di modul Keberangkatan masih berupa teks dan belum terhubung ke akun ini.
-        </p>
-      </section>
-      <section className="portal-card">
-        <h2>Yang sedang disiapkan</h2>
-        <ul className="portal-list">
-          {Object.values(upcoming.TOUR_LEADER).map(f => (
-            <li key={f.title}>
-              <b>{f.title}</b>
-              <span>{f.text}</span>
-              <Badge>{`Segera · ${f.milestone}`}</Badge>
-            </li>
-          ))}
-        </ul>
-      </section>
     </>
   );
 }
@@ -133,6 +118,16 @@ export function PortalScreen({ section }: { section: string }) {
     if (section === "komisi") return <ComingSoon {...upcoming.AGENT.komisi} />;
     return <AgentHome />;
   }
+  if (access.role === "TOUR_LEADER") {
+    if (section === "rombongan") return <TourLeaderRombongan />;
+    if (section === "presensi") return <TourLeaderPresensi />;
+    if (section === "insiden") return <TourLeaderInsiden />;
+    if (section === "itinerary") return <TourLeaderItinerary />;
+    if (section === "perlengkapan") return <TourLeaderPerlengkapan />;
+    if (section === "pengumuman") return <TourLeaderPengumuman />;
+    if (section === "riwayat") return <TourLeaderRiwayat />;
+    return <TourLeaderHome />;
+  }
   if (access.role === "PILGRIM") {
     if (section === "pembayaran") return <PilgrimPembayaran />;
     if (section === "dokumen") return <PilgrimDokumen />;
@@ -145,5 +140,5 @@ export function PortalScreen({ section }: { section: string }) {
     const f = upcoming[access.role]?.[section];
     return f ? <ComingSoon {...f} /> : null;
   }
-  return <TourLeaderHome />;
+  return null;
 }

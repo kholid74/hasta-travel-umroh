@@ -244,7 +244,7 @@ test("Cross-role B, C, D: Jamaah portal <-> Finance <-> Operations", async ({ pa
   // Operations allocates Ahmad Fauzi to Bus 02 (Demo D: room/bus/manasik/equipment sync).
   await page.goto("/admin/transportasi");
   await page.getByRole("checkbox", { name: "Pilih JMH-10281" }).check();
-  await page.getByLabel("Bus tujuan").selectOption("Bus 02");
+  await page.getByLabel("Bus tujuan").selectOption({ index: 1 });
   await page.getByRole("button", { name: "Alokasikan pilihan" }).click();
   await expect(page.locator(".admin-toast")).toContainText("Bus 02");
 
@@ -261,8 +261,8 @@ test("Cross-role B, C, D: Jamaah portal <-> Finance <-> Operations", async ({ pa
 
   await page.goto("/portal/jamaah/perjalanan");
   await expect(page.getByRole("heading", { level: 1, name: "Rencana Perjalanan" })).toBeVisible();
-  await expect(page.getByText("Bus 02")).toBeVisible();
-  await expect(page.getByText(/Belum ditetapkan — koordinasi melalui tim operasional/)).toBeVisible();
+  await expect(page.getByText(/Bus 02/).first()).toBeVisible();
+  await expect(page.getByText(/Ust\. Harun Rasyid/)).toBeVisible();
   await expect(page.getByText("Fajar Hidayat")).toHaveCount(0);
   await assertNoHorizontalOverflow(page);
 

@@ -17,7 +17,7 @@ import { addBooking, convertLead, recordPayment, verifyPayment } from "../lib/ad
 const FIXTURE_V3 = readFileSync("tests/fixtures/demo-v3.json", "utf8");
 
 test("frozen v3 workspace migrates to v4 without touching business balances", () => {
-  expect(CURRENT_DEMO_VERSION).toBe(4);
+  expect(CURRENT_DEMO_VERSION).toBeGreaterThanOrEqual(4);
   const state = decodeDemo(FIXTURE_V3);
 
   expect(state.careerRuleSets).toHaveLength(1);
@@ -214,7 +214,7 @@ test("agent portal at mobile viewport: referral card, PII masking, team and care
   await bottomNav.getByRole("link", { name: "Jamaah" }).click();
   await expect(page).toHaveURL(/\/portal\/agen\/jamaah$/);
   await expect(page.getByRole("heading", { level: 1, name: "Jamaah Binaan" })).toBeVisible();
-  await expect(page.getByText("PII masking")).toBeVisible();
+  await expect(page.getByText("Nomor telepon disamarkan")).toBeVisible();
   // Phone numbers must be masked, e.g. 0800-****-0101
   await expect(page.getByText(/\d{4}-\*{4}-\d{4}/).first()).toBeVisible();
 
@@ -222,7 +222,7 @@ test("agent portal at mobile viewport: referral card, PII masking, team and care
   await bottomNav.getByRole("link", { name: "Tim" }).click();
   await expect(page).toHaveURL(/\/portal\/agen\/tim$/);
   await expect(page.getByRole("heading", { level: 1, name: "Jaringan Tim" })).toBeVisible();
-  await expect(page.getByText("Mitra Langsung di Bawah Anda")).toBeVisible();
+  await expect(page.getByText("Mitra Binaan Langsung")).toBeVisible();
 
   // Karier tab: levels & qualification
   await bottomNav.getByRole("link", { name: "Karier" }).click();

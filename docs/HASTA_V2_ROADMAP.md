@@ -10,12 +10,12 @@ Related: [Audit](HASTA_V2_REPOSITORY_AUDIT.md) · [Role matrix](HASTA_V2_ROLE_MA
 |---|---|---|---|
 | 1 | M3.1 Role-Based Demo Gateway | — | v3 |
 | 2 | M3.2 Agent Career Foundation | M3.1 | v4 |
-| 3 | M3.3 Commission, Rewards & Payout | M3.2, `cancelBooking` extraction | v5 |
-| 4 | M4.1 Departure Command Center & Document Tracking | M3.1 | v6 |
-| 5 | M4.2 Rooming & Tour Leader Operations | M4.1 | v7 |
-| 6 | M5.1 Pilgrim Portal | M3.1, M4.1, M4.2 (timeline data) | — (no new keys) |
-| 7 | M5.2 CRM & Compliance Readiness | M3.2 (lead attribution), M4.1 | v8 |
-| 8 | M6 Executive Intelligence & Showcase Polish | M3.3, M4.1, M4.2, M5.2 | — |
+| 3 | HT-SC-02B Wave 1 (Agent Repair & Pilgrim Portal) | M3.2 | v4 (no schema change) |
+| 4 | HT-SC-02C Wave 2 (Tour Leader & Departure Ops) | M3.1, HT-SC-02B | v5 |
+| 5 | M3.3 Commission, Rewards & Payout (HT-SC-02D Wave 3) | M3.2, `cancelBooking` extraction | v6 (reconciled) |
+| 6 | M4.1 Full Document Audit, Command Center & Backoffice Discovery (HT-SC-02E Wave 4) | M3.1, v5 | v7 (reconciled) |
+| 7 | M5.2 CRM & Compliance Readiness | M3.2, v7 | v8 (reconciled) |
+| 8 | M6 Executive Intelligence & Showcase Polish | v6, v7, v8 | — |
 
 M4.1 can run in parallel with M3.2/M3.3 if two people work on it; the plan assumes sequential delivery.
 
@@ -156,6 +156,12 @@ M4.1 can run in parallel with M3.2/M3.3 if two people work on it; the plan assum
 - Document audit events, rejection reasons, configurable requirements (fixture = current 8), expiry warnings.
 - Visa applications per booking with history; `Jamaah.visa*` mirror.
 - Ops dashboard uses blockers.
+- **Deferred from HT-SC-02C to HT-SC-02E (Wave 4):**
+  - Centralized Monitoring Presensi.
+  - Centralized Laporan Insiden.
+  - Direct backoffice navigation.
+  - Departure Command Center integration.
+  - Cross-role backoffice discoverability audit.
 
 **Routes and screens:** `/admin/keberangkatan/<id>` (tabs), `/admin/dokumen` (adds history drawer, expiry filter), `/admin/manifest` (blockers column).
 

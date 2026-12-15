@@ -52,6 +52,13 @@ export function decodeDemo(raw: string): DemoState {
       if (typeof c.id !== "string" || typeof c.name !== "string" || !c.name.trim() || !state.costings.some(v => v.id === c.costingId)) throw new Error();
       calculateCosting(c);
     }
+    for (const v of state.vehicles) {
+      if (!state.departures.some(d => d.id === v.departureId) || !Number.isSafeInteger(v.capacity) || v.capacity < 1 || v.jamaahIds.length > v.capacity) throw new Error();
+    }
+    for (const a of state.attendanceSessions) {
+      if (!state.departures.some(d => d.id === a.departureId)) throw new Error();
+      if (new Set(a.records.map(r => r.jamaahId)).size !== a.records.length) throw new Error();
+    }
     return state;
   } catch { throw new Error("Data demo tersimpan tidak dapat dibaca atau versinya tidak didukung. Reset data demo untuk kembali ke contoh awal."); }
 }

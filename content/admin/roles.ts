@@ -17,6 +17,9 @@ export const actionIds = [
   "hpp.finalize",
   "commission.approve", "commission.pay",
   "document.upload", "document.verify", "visa.update",
+  "departure.assign_tl", "transport.assign",
+  "attendance.record", "incident.report", "incident.resolve", "itinerary.update",
+  "broadcast.publish",
   "notification.read", "demo.reset",
 ] as const;
 export type DemoAction = typeof actionIds[number];
@@ -72,7 +75,7 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
       [...STAFF_BASE, "paket", "keberangkatan", "manifest", "rooming", "manasik", "invoice", "agen", "perlengkapan", "laporan", "analytics"],
       ["notifikasi", "crm", "booking", "jamaah", "haji-khusus", "dokumen", "pembayaran", "broadcast", "website-paket", "artikel", "testimoni", "galeri", "leads-website"],
     ),
-    actions: ["lead.create", "booking.create", "payment.record", "document.upload", "notification.read"],
+    actions: ["lead.create", "booking.create", "payment.record", "document.upload", "broadcast.publish", "notification.read"],
   },
   FINANCE: {
     id: "FINANCE", label: "Finance", shortLabel: "Finance",
@@ -94,7 +97,12 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
       [...STAFF_BASE, "crm", "booking", "hpp", "pengeluaran", "vendor", "laporan", "analytics"],
       ["notifikasi", "jamaah", "paket", "haji-khusus", "keberangkatan", "manifest", "dokumen", "rooming", "manasik", "transportasi", "perlengkapan", "broadcast"],
     ),
-    actions: ["document.upload", "document.verify", "visa.update", "notification.read"],
+    actions: [
+      "document.upload", "document.verify", "visa.update",
+      "departure.assign_tl", "transport.assign",
+      "attendance.record", "incident.report", "incident.resolve", "itinerary.update",
+      "broadcast.publish", "notification.read",
+    ],
   },
   AGENT: {
     id: "AGENT", label: "Agen / Mitra", shortLabel: "Agen",
@@ -109,7 +117,7 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
     description: "Portal lapangan: rombongan, presensi, itinerary, dan insiden.",
     destination: "Portal tour leader · ponsel",
     shell: "portal", home: "/portal/tour-leader", persona: { kind: "tourLeader", defaultId: "USR-6" },
-    modules: {}, actions: [],
+    modules: {}, actions: ["attendance.record", "incident.report", "itinerary.update"],
     portalTabs: [{ id: "", label: "Hari ini", icon: "home" }, { id: "rombongan", label: "Rombongan", icon: "users" }, { id: "presensi", label: "Presensi", icon: "check" }, { id: "insiden", label: "Insiden", icon: "alert" }, { id: "lainnya", label: "Lainnya", icon: "menu" }],
   },
   PILGRIM: {

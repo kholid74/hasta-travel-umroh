@@ -1,14 +1,15 @@
-import type { DemoState } from "@/content/admin/types";
+import type { BroadcastMessage, DemoState } from "@/content/admin/types";
 import { initializeInventory } from "@/content/admin/inventory";
 import { personaUsers, roleIdFromLabel } from "@/content/admin/roles";
 import { createDefaultCareerRuleSet, generateAgentCode, levelIdFromLabel } from "@/content/admin/career";
+import { buildManasikAttendanceSessions, buildVehiclesFromState } from "./field-operations";
 
 /**
  * Ordered, deterministic, idempotent storage migrations. Each step upgrades a state of
  * version N to N+1 in place and runs BEFORE the shape check in decodeDemo, so adding
  * fields to the seed never forces users to reset their saved demo.
  */
-export const CURRENT_DEMO_VERSION = 4;
+export const CURRENT_DEMO_VERSION = 5;
 
 type Draft = Record<string, unknown> & Partial<DemoState>;
 const steps: Record<number, (state: Draft) => void> = {
@@ -89,6 +90,63 @@ const steps: Record<number, (state: Draft) => void> = {
       if (typeof l.referralCode !== "string") l.referralCode = "";
     }
     state.leads = leads as DemoState["leads"];
+  },
+  // v4 → v5 (HT-SC-02C Wave 2): Tour Leader & Departure Operations.
+  // Preserves all existing bookings, payments, agents, and jamaah records.
+  // Adds tourLeaderAssignments, vehicles (mirrored from jamaah.bus), attendanceSessions (synced with manasik),
+  // incidents, itineraryProgress, and upgrades legacy broadcasts with audience targeting & publish status.
+  4: state => {
+    const departures = (state.departures ?? []) as DemoState["departures"];
+    const bookings = (state.bookings ?? []) as DemoState["bookings"];
+    const jamaah = (state.jamaah ?? []) as DemoState["jamaah"];
+    const manasik = (state.manasik ?? []) as DemoState["manasik"];
+    const users = (state.users ?? []) as DemoState["users"];
+    const defaultTl = users.find(u => u.roleId === "TOUR_LEADER" && u.active)?.id ?? "USR-6";
+
+    if (!Array.isArray(state.tourLeaderAssignments)) {
+      state.tourLeaderAssignments = departures.length && defaultTl
+        ? [{
+            id: "TLA-MIG-1",
+            departureId: departures[0].id,
+            userId: defaultTl,
+            role: "TOUR_LEADER",
+            assignedAt: "2026-10-02T00:00:00Z",
+            assignedBy: "USR-5",
+            status: "ACTIVE",
+          }]
+        : [];
+    }
+    if (!Array.isArray(state.vehicles)) {
+      state.vehicles = buildVehiclesFromState({ departures, bookings, jamaah });
+    }
+    if (!Array.isArray(state.attendanceSessions)) {
+      state.attendanceSessions = buildManasikAttendanceSessions({
+        manasik,
+        departures,
+        tourLeaderAssignments: state.tourLeaderAssignments,
+      });
+    }
+    if (!Array.isArray(state.incidents)) {
+      state.incidents = [];
+    }
+    if (!Array.isArray(state.itineraryProgress)) {
+      state.itineraryProgress = [];
+    }
+
+    const legacyBroadcasts = (state.broadcasts ?? []) as Partial<BroadcastMessage>[];
+    state.broadcasts = legacyBroadcasts.map((b, idx) => ({
+      id: typeof b.id === "string" && b.id ? b.id : `BC-MIG-${idx + 1}`,
+      title: typeof b.title === "string" ? b.title : "Pengumuman",
+      recipients: typeof b.recipients === "number" ? b.recipients : 0,
+      channel: typeof b.channel === "string" ? b.channel : "WhatsApp",
+      date: typeof b.date === "string" ? b.date : "2026-10-02",
+      body: typeof b.body === "string" ? b.body : (typeof b.title === "string" ? b.title : ""),
+      audience: b.audience ?? "ALL_JAMAAH",
+      departureId: typeof b.departureId === "string" ? b.departureId : "",
+      status: b.status === "DRAFT" ? "DRAFT" : "PUBLISHED",
+      createdBy: typeof b.createdBy === "string" ? b.createdBy : "USR-1",
+      targetJamaahIds: Array.isArray(b.targetJamaahIds) ? b.targetJamaahIds : [],
+    }));
   },
 };
 

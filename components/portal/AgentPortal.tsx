@@ -294,7 +294,7 @@ export function AgentJamaah() {
 
       <p className="admin-notice" style={{ fontSize: 12 }}>
         <Info size={13} aria-hidden="true" style={{ display: "inline", marginRight: 6 }} />
-        Nomor telepon disamarkan (PII masking) untuk perlindungan data pribadi. Hubungi tim biro bila perlu kontak langsung.
+        Nomor telepon disamarkan untuk perlindungan data pribadi jamaah. Hubungi tim biro bila perlu kontak langsung.
       </p>
 
       {pilgrims.length === 0 ? (
@@ -398,7 +398,9 @@ export function AgentTim() {
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <Badge>{d.level}</Badge>
-                    <div style={{ fontSize: 11, color: "var(--a-muted)", marginTop: 2 }}>{d.accountStatus}</div>
+                    <div style={{ fontSize: 11, color: "var(--a-muted)", marginTop: 2 }}>
+                      {d.accountStatus === "ACTIVE" ? "Aktif" : d.accountStatus === "SUSPENDED" ? "Ditangguhkan" : "Nonaktif"}
+                    </div>
                   </div>
                 </div>
               );

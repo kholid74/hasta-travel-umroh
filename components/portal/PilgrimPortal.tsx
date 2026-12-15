@@ -30,6 +30,11 @@ import {
   submitPilgrimPaymentConfirmation,
   validPassport,
 } from "@/lib/admin/model";
+import {
+  assignedTourLeaderUser,
+  vehicleForJamaah,
+  visibleAnnouncementsForPilgrim,
+} from "@/lib/admin/field-operations";
 import { allocationLabels, delivered, kitReady, remaining } from "@/lib/admin/inventory";
 import { DEMO_TODAY } from "@/content/admin/seed";
 import type { AdminPackage, Booking, DemoState, Departure } from "@/content/admin/types";
@@ -303,6 +308,27 @@ export function PilgrimHome() {
               </p>
             )}
           </section>
+
+          {(() => {
+            const announcements = visibleAnnouncementsForPilgrim(state, jamaah.id);
+            if (!announcements.length) return null;
+            return (
+              <section className="portal-card" aria-label="Pengumuman resmi untuk Anda">
+                <h2>Pengumuman Terbaru</h2>
+                <div style={{ display: "grid", gap: 8 }}>
+                  {announcements.slice(0, 2).map(a => (
+                    <div key={a.id} className="portal-step">
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                        <b>{a.title}</b>
+                        <Badge>{dateLabel(a.date)}</Badge>
+                      </div>
+                      <span style={{ fontSize: 12, color: "var(--a-muted)", lineHeight: 1.6 }}>{a.body}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })()}
 
           <section className="portal-card">
             <h2>Langkah Berikutnya</h2>
@@ -833,66 +859,108 @@ export function PilgrimPerjalanan() {
             </section>
           )}
 
-          <section className="portal-card">
-            <h2>Alokasi Kamar & Bus Anda</h2>
-            <Fields
-              data={{
-                "Kamar Makkah": makkahRoom ? `No. ${makkahRoom.number} (kapasitas ${makkahRoom.capacity} · ${makkahRoom.gender})` : "Belum ditetapkan",
-                ...(makkahRoom ? { "Sekamar Makkah": roommateNames(makkahRoom.jamaahIds) } : {}),
-                "Kamar Madinah": madinahRoom ? `No. ${madinahRoom.number} (kapasitas ${madinahRoom.capacity} · ${madinahRoom.gender})` : "Belum ditetapkan",
-                ...(madinahRoom ? { "Sekamar Madinah": roommateNames(madinahRoom.jamaahIds) } : {}),
-                "Bus rombongan": jamaah.bus || "Belum ditetapkan",
-                "Tour leader": "Belum ditetapkan — koordinasi melalui tim operasional Hasta Travel",
-              }}
-            />
-          </section>
+          {(() => {
+            const assignedTl = departure ? assignedTourLeaderUser(state, departure.id) : undefined;
+            const assignedVehicle = departure ? vehicleForJamaah(state, departure.id, jamaah.id) : undefined;
+            const announcements = visibleAnnouncementsForPilgrim(state, jamaah.id);
+            const depProgress = departure ? (state.itineraryProgress ?? []).filter(p => p.departureId === departure.id) : [];
+            return (
+              <>
+                <section className="portal-card">
+                  <h2>Alokasi Kamar, Bus & Pembimbing</h2>
+                  <Fields
+                    data={{
+                      "Kamar Makkah": makkahRoom ? `No. ${makkahRoom.number} (kapasitas ${makkahRoom.capacity} · ${makkahRoom.gender})` : "Belum ditetapkan",
+                      ...(makkahRoom ? { "Sekamar Makkah": roommateNames(makkahRoom.jamaahIds) } : {}),
+                      "Kamar Madinah": madinahRoom ? `No. ${madinahRoom.number} (kapasitas ${madinahRoom.capacity} · ${madinahRoom.gender})` : "Belum ditetapkan",
+                      ...(madinahRoom ? { "Sekamar Madinah": roommateNames(madinahRoom.jamaahIds) } : {}),
+                      "Bus rombongan": assignedVehicle
+                        ? `${assignedVehicle.label} · ${assignedVehicle.segment} (Pengemudi: ${assignedVehicle.driverName})`
+                        : jamaah.bus || "Belum ditetapkan",
+                      "Tour leader": assignedTl
+                        ? `${assignedTl.name} (Ditugaskan)`
+                        : "Belum ditetapkan — koordinasi melalui tim operasional Hasta Travel",
+                    }}
+                  />
+                </section>
 
-          <section className="portal-card">
-            <h2>Jadwal & Kehadiran Manasik</h2>
-            {manasikEvents.length === 0 ? (
-              <p className="muted" style={{ fontSize: 13 }}>Belum ada sesi manasik terjadwal untuk keberangkatan ini.</p>
-            ) : (
-              <div style={{ display: "grid", gap: 8 }}>
-                {manasikEvents.map(m => {
-                  const hadir = m.attendees.includes(jamaah.id);
-                  return (
-                    <div key={m.id} className="portal-step">
-                      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
-                        <b>{m.name}</b>
-                        <Badge>{hadir ? "Terverifikasi" : "Terjadwal"}</Badge>
-                      </div>
-                      <span style={{ fontSize: 12, color: "var(--a-muted)" }}>
-                        {dateLabel(m.date)} · {m.time} WIB · {m.location}
-                      </span>
-                      <span style={{ fontSize: 12, color: "var(--a-muted)" }}>Pembimbing: {m.speaker} · Status Anda: {hadir ? "Hadir" : "Terjadwal"}</span>
+                {announcements.length > 0 && (
+                  <section className="portal-card" aria-label="Pengumuman perjalanan">
+                    <h2>Pengumuman Rombongan & Perjalanan</h2>
+                    <div style={{ display: "grid", gap: 8 }}>
+                      {announcements.map(a => (
+                        <div key={a.id} className="portal-step">
+                          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                            <b>{a.title}</b>
+                            <Badge>{dateLabel(a.date)}</Badge>
+                          </div>
+                          <span style={{ fontSize: 12, color: "var(--a-muted)", lineHeight: 1.6 }}>{a.body}</span>
+                        </div>
+                      ))}
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
+                  </section>
+                )}
 
-          {umrahPkg && (
-            <section className="portal-card">
-              <h2>Rencana Perjalanan Harian</h2>
-              <div style={{ display: "grid", gap: 8 }}>
-                {umrahPkg.itinerary.map(item => (
-                  <div key={item.day} className="portal-step">
-                    <b>Hari {item.day} · {item.title}</b>
-                    <span style={{ fontSize: 12, color: "var(--a-muted)", lineHeight: 1.6 }}>{item.description}</span>
-                  </div>
-                ))}
-              </div>
-              {umrahPkg.requirements.length > 0 && (
-                <div style={{ marginTop: 6 }}>
-                  <h3 style={{ fontSize: 13, marginBottom: 6 }}>Persyaratan & persiapan keberangkatan</h3>
-                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: "var(--a-muted)", display: "grid", gap: 4 }}>
-                    {umrahPkg.requirements.map(req => <li key={req}>{req}</li>)}
-                  </ul>
-                </div>
-              )}
-            </section>
-          )}
+                <section className="portal-card">
+                  <h2>Jadwal & Kehadiran Manasik</h2>
+                  {manasikEvents.length === 0 ? (
+                    <p className="muted" style={{ fontSize: 13 }}>Belum ada sesi manasik terjadwal untuk keberangkatan ini.</p>
+                  ) : (
+                    <div style={{ display: "grid", gap: 8 }}>
+                      {manasikEvents.map(m => {
+                        const hadir = m.attendees.includes(jamaah.id);
+                        return (
+                          <div key={m.id} className="portal-step">
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                              <b>{m.name}</b>
+                              <Badge>{hadir ? "Terverifikasi" : "Terjadwal"}</Badge>
+                            </div>
+                            <span style={{ fontSize: 12, color: "var(--a-muted)" }}>
+                              {dateLabel(m.date)} · {m.time} WIB · {m.location}
+                            </span>
+                            <span style={{ fontSize: 12, color: "var(--a-muted)" }}>Pembimbing: {m.speaker} · Status Anda: {hadir ? "Hadir" : "Terjadwal"}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+
+                {umrahPkg && (
+                  <section className="portal-card">
+                    <h2>Rencana Perjalanan Harian</h2>
+                    <div style={{ display: "grid", gap: 8 }}>
+                      {umrahPkg.itinerary.map(item => {
+                        const prog = depProgress.find(p => p.day === item.day);
+                        return (
+                          <div key={item.day} className="portal-step">
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                              <b>Hari {item.day} · {item.title}</b>
+                              {prog && <Badge>{prog.status === "SELESAI" ? "Selesai" : prog.status === "BERJALAN" ? "Sedang berjalan" : "Terjadwal"}</Badge>}
+                            </div>
+                            <span style={{ fontSize: 12, color: "var(--a-muted)", lineHeight: 1.6 }}>{item.description}</span>
+                            {prog?.jamaahUpdate && (
+                              <p className="admin-notice" style={{ margin: 0 }}>
+                                Pembaruan lapangan: {prog.jamaahUpdate}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {umrahPkg.requirements.length > 0 && (
+                      <div style={{ marginTop: 6 }}>
+                        <h3 style={{ fontSize: 13, marginBottom: 6 }}>Persyaratan & persiapan keberangkatan</h3>
+                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: "var(--a-muted)", display: "grid", gap: 4 }}>
+                          {umrahPkg.requirements.map(req => <li key={req}>{req}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                  </section>
+                )}
+              </>
+            );
+          })()}
         </>
       )}
 

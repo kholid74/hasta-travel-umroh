@@ -54,6 +54,88 @@ export type Notification = { id: string; category: string; title: string; text: 
 export type CmsEntry = { id: string; kind: "artikel" | "testimoni" | "galeri"; title: string; category: string; body: string; status: "Draft" | "Terbit"; date: string; image?: string };
 /** `role` is the legacy display label; `roleId` (storage v3) links the staff member to a demo role. */
 export type Staff = { id: string; name: string; email: string; role: string; roleId: UserRole; active: boolean };
+export type TourLeaderAssignment = {
+  id: string;
+  departureId: string;
+  userId: string;
+  role: "TOUR_LEADER" | "MUTHAWWIF" | "ASSISTANT";
+  assignedAt: string;
+  assignedBy: string;
+  status: "ACTIVE" | "REPLACED";
+};
+export type Vehicle = {
+  id: string;
+  departureId: string;
+  label: string;
+  capacity: number;
+  segment: string;
+  driverName: string;
+  driverPhone: string;
+  jamaahIds: string[];
+};
+export type AttendanceKind = "MANASIK" | "AIRPORT_CHECKIN" | "BUS_BOARDING" | "HOTEL_CHECKIN" | "ITINERARY";
+export type AttendanceStatus = "PRESENT" | "ABSENT" | "EXCUSED";
+export type AttendanceRecord = {
+  jamaahId: string;
+  status: AttendanceStatus;
+  note: string;
+  at: string;
+  actorId: string;
+};
+export type AttendanceSession = {
+  id: string;
+  departureId: string;
+  kind: AttendanceKind;
+  refId: string;
+  title: string;
+  scheduledAt: string;
+  takenBy: string;
+  takenAt: string;
+  records: AttendanceRecord[];
+};
+export type IncidentUpdate = {
+  at: string;
+  actorId: string;
+  note: string;
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+};
+export type Incident = {
+  id: string;
+  departureId: string;
+  reportedBy: string;
+  reportedAt: string;
+  category: "HEALTH" | "LOST_ITEM" | "DOCUMENT" | "DELAY" | "ACCOMMODATION" | "OTHER";
+  severity: "LOW" | "MEDIUM" | "HIGH";
+  jamaahIds: string[];
+  title: string;
+  description: string;
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+  updates: IncidentUpdate[];
+};
+export type ItineraryProgress = {
+  id: string;
+  departureId: string;
+  day: number;
+  status: "TERJADWAL" | "BERJALAN" | "SELESAI";
+  updatedAt: string;
+  updatedBy: string;
+  jamaahUpdate: string;
+  internalNote: string;
+};
+export type BroadcastAudience = "ALL_JAMAAH" | "DEPARTURE" | "TOUR_LEADER" | "AGENT";
+export type BroadcastMessage = {
+  id: string;
+  title: string;
+  recipients: number;
+  channel: string;
+  date: string;
+  body: string;
+  audience: BroadcastAudience;
+  departureId: string;
+  status: "DRAFT" | "PUBLISHED";
+  createdBy: string;
+  targetJamaahIds: string[];
+};
 export type DemoState = InventoryState & {
   hajjPackages: HajjPackage[];
   costings: Costing[]; costTemplates: CostTemplate[]; costScenarios: CostScenario[];
@@ -61,8 +143,13 @@ export type DemoState = InventoryState & {
   payments: Payment[]; leads: Lead[]; agents: Agent[]; rooms: Room[]; expenses: Expense[];
   manasik: Manasik[]; activities: Activity[]; notifications: Notification[];
   cms: CmsEntry[]; users: Staff[]; permissions: Record<string, string[]>;
-  settings: Record<string, string>; broadcasts: { id: string; title: string; recipients: number; channel: string; date: string }[];
+  settings: Record<string, string>; broadcasts: BroadcastMessage[];
   careerRuleSets: CareerRuleSet[];
   careerSnapshots: CareerSnapshot[];
   agentHierarchyEvents: AgentHierarchyEvent[];
+  tourLeaderAssignments: TourLeaderAssignment[];
+  vehicles: Vehicle[];
+  attendanceSessions: AttendanceSession[];
+  incidents: Incident[];
+  itineraryProgress: ItineraryProgress[];
 };
