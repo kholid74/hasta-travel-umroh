@@ -6,6 +6,7 @@ import { labelIzin } from "@/components/TrustSection";
 import { WaDemoNote } from "@/components/WaDemoNote";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { linkWa } from "@/lib/whatsapp";
+import { OperatorWaLink } from "@/components/PublicReferral";
 
 /**
  * Two audiences, two areas (PUBLIC-01): the upper footer belongs to the (fictional) travel
@@ -54,8 +55,8 @@ export function Footer() {
 
         <div>
           <p className="text-sm font-semibold">Konsultasi dengan {company.name}</p>
-          <a
-            href={linkWa({ kind: "umum" })}
+          <OperatorWaLink
+            context={{ kind: "umum" }}
             target="_blank"
             rel="noopener noreferrer"
             data-wa-source="footer-operator"
@@ -64,7 +65,7 @@ export function Footer() {
           >
             <WhatsAppIcon />
             Konsultasi via WhatsApp
-          </a>
+          </OperatorWaLink>
           <WaDemoNote className="mt-2" />
         </div>
       </div>

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Building2, Clock, MessageCircleQuestion } from "lucide-react";
 import { CatatanDemo, JudulBagian, PageIntro } from "@/components/public/ui";
+import { OperatorWaLink } from "@/components/PublicReferral";
 import { TrustSection } from "@/components/TrustSection";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { company } from "@/content/company";
-import { type WaContext, linkWa, pesanWa } from "@/lib/whatsapp";
+import { type WaContext, pesanWa } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Kontak",
@@ -67,8 +68,8 @@ function KartuJalur({ j, utama }: { j: Jalur; utama: boolean }) {
         <p className="mt-2 whitespace-pre-line rounded-card bg-raised p-3 text-sm">{isiPesan(j.context)}</p>
       </details>
       <div className="mt-auto pt-5">
-        <a
-          href={linkWa(j.context)}
+        <OperatorWaLink
+          context={j.context}
           target="_blank"
           rel="noopener noreferrer"
           data-wa-source={j.sumber}
@@ -81,7 +82,7 @@ function KartuJalur({ j, utama }: { j: Jalur; utama: boolean }) {
         >
           <WhatsAppIcon className="size-5" />
           {j.tombol}
-        </a>
+        </OperatorWaLink>
       </div>
     </article>
   );

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { StickyBar } from "@/components/StickyBar";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { audienceOf, consultContextForPath, linkWa } from "@/lib/whatsapp";
+import { usePublicReferral } from "@/components/PublicReferral";
 
 /**
  * Persistent operator consultation entry on phones (PUBLIC-01, reworked in PUBLIC-02B). Package detail
@@ -11,8 +12,10 @@ import { audienceOf, consultContextForPath, linkWa } from "@/lib/whatsapp";
  */
 export function MobileConsultBar() {
   const pathname = usePathname();
+  const referral = usePublicReferral();
   if (/^\/paket-umroh\/[^/]+/.test(pathname)) return null;
-  const context = consultContextForPath(pathname);
+  const baseContext = consultContextForPath(pathname);
+  const context = referral ? { ...baseContext, referralCode: referral.code } : baseContext;
   const haji = context.kind === "haji";
   return (
     <StickyBar kind="umum" breakpoint="md">

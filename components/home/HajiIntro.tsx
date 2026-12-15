@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { OperatorWaLink } from "@/components/PublicReferral";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { hajiPackages } from "@/content/haji";
 import { fotoTendaMina } from "@/content/photos";
 import { dolar } from "@/lib/format";
-import { linkWa } from "@/lib/whatsapp";
 import { Kredit, Ornamen } from "./Motif";
 
 /** How Haji Khusus registration differs from Umrah, in three steps. Waiting time is never promised. */
@@ -77,8 +77,8 @@ export function HajiIntro() {
               Pelajari Haji Khusus
               <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
             </Link>
-            <a
-              href={linkWa({ kind: "haji", kategori: "khusus" })}
+            <OperatorWaLink
+              context={{ kind: "haji", kategori: "khusus" }}
               target="_blank"
               rel="noopener noreferrer"
               data-wa-source="home-haji"
@@ -87,7 +87,7 @@ export function HajiIntro() {
             >
               <WhatsAppIcon className="size-5" />
               Tanya masa tunggu
-            </a>
+            </OperatorWaLink>
           </div>
           <p className="mt-5 text-sm text-muted">
             Mencari Haji Mujamalah (visa undangan, tanpa nomor porsi)? Jalurnya berbeda dan dijelaskan terpisah di{" "}

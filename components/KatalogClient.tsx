@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { PackageCard } from "@/components/PackageCard";
+import { ReferralSessionNotice } from "@/components/PublicReferral";
 import { useBusinessToday } from "@/components/useBusinessToday";
 import type { PackageType } from "@/content/types";
 import { openDepartures } from "@/lib/departures";
@@ -80,8 +81,11 @@ export function KatalogClient({ rows: semuaRows, serverToday }: { rows: KatalogR
     }
     const baru = { ...filter, ...sebagian };
     setFilter(baru);
-    const query = queryDariFilter(baru);
-    window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
+    const params = new URLSearchParams(queryDariFilter(baru));
+    const refParam = new URLSearchParams(window.location.search).get("ref");
+    if (refParam) params.set("ref", refParam);
+    const qs = params.toString();
+    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
   }
 
   const hasil = saring(rows, filter);
@@ -95,6 +99,7 @@ export function KatalogClient({ rows: semuaRows, serverToday }: { rows: KatalogR
 
   return (
     <div>
+      <ReferralSessionNotice className="mb-4" />
       <div className="flex items-center justify-between gap-4 md:hidden">
         <button
           type="button"

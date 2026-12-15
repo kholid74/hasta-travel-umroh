@@ -8,6 +8,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { company } from "@/content/company";
 import { WA_DEMO_NOTE, audienceOf, consultContextForPath, linkWa } from "@/lib/whatsapp";
+import { usePublicReferral } from "@/components/PublicReferral";
 
 export const PUBLIC_NAV = [
   { href: "/paket-umroh", label: "Paket Umrah" },
@@ -47,7 +48,9 @@ export function DesktopNav() {
 
 /** Operator consultation button; its prefilled message follows the current page. */
 export function HeaderConsultButton() {
-  const context = consultContextForPath(usePathname());
+  const baseContext = consultContextForPath(usePathname());
+  const referral = usePublicReferral();
+  const context = referral ? { ...baseContext, referralCode: referral.code } : baseContext;
   return (
     <a
       href={linkWa(context)}
@@ -72,8 +75,10 @@ export function MobileMenu() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const referral = usePublicReferral();
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const context = consultContextForPath(pathname);
+  const baseContext = consultContextForPath(pathname);
+  const context = referral ? { ...baseContext, referralCode: referral.code } : baseContext;
 
   useEffect(() => {
     const dialog = dialogRef.current;

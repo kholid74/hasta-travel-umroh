@@ -159,3 +159,112 @@ export function autoAssign(s: DemoState, departureId: string, hotel: Room["hotel
     if (room) assignRoom(s, j.id, room.id);
   }
 }
+function addDaysIso(iso: string, days: number) {
+  const base = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  base.setUTCDate(base.getUTCDate() + days);
+  return base.toISOString().slice(0, 10);
+}
+export function isBookingAttributedToAgent(s: DemoState, b: Booking, agentId: string) {
+  if (!agentId) return false;
+  if (b.attribution) return b.attribution.agentId === agentId;
+  return s.jamaah.find(j => j.id === b.jamaahId)?.agentId === agentId;
+}
+export function agentBookings(s: DemoState, agentId: string) {
+  return s.bookings.filter(b => b.status === "Aktif" && isBookingAttributedToAgent(s, b, agentId));
+}
+export function agentPilgrims(s: DemoState, agentId: string) {
+  if (!agentId) return [];
+  return s.jamaah.filter(j => {
+    const bs = s.bookings.filter(b => b.jamaahId === j.id);
+    if (bs.some(b => isBookingAttributedToAgent(s, b, agentId))) return true;
+    if (bs.some(b => Boolean(b.attribution?.agentId))) return false;
+    return j.agentId === agentId;
+  });
+}
+export function submitAgentLead(
+  s: DemoState,
+  actorAgentId: string,
+  targetAgentId: string,
+  input: { name: string; phone: string; packageId: string; notes?: string },
+) {
+  if (!actorAgentId || actorAgentId !== targetAgentId) throw new Error("Mitra hanya dapat mendaftarkan prospek atas akun sendiri.");
+  const agent = s.agents.find(a => a.id === targetAgentId);
+  if (!agent || agent.accountStatus !== "ACTIVE") throw new Error("Akun mitra tidak aktif.");
+  const name = input.name.trim();
+  const phone = input.phone.trim();
+  if (name.length < 3 || name.length > 100 || !/^[+\d\s-]{8,18}$/.test(phone)) {
+    throw new Error("Isi nama minimal 3 karakter dan nomor telepon yang valid.");
+  }
+  const pkg = s.packages.find(p => p.id === input.packageId && p.status === "Terbit");
+  if (!pkg) throw new Error("Pilih paket umrah aktif yang tersedia.");
+  const normalizedPhone = phone.replace(/\D/g, "");
+  const duplicate = s.leads.some(
+    l => l.agentId === agent.id && l.packageId === pkg.id && l.phone.replace(/\D/g, "") === normalizedPhone && l.stage !== "Lost",
+  );
+  if (duplicate) throw new Error("Prospek dengan nomor dan paket yang sama sudah terdaftar dalam daftar Anda.");
+  const assignee = s.users.find(u => u.roleId === "SALES_CS" && u.active)?.name
+    ?? s.users.find(u => u.active)?.name
+    ?? "Tim Sales & CS";
+  const note = input.notes?.trim() ?? "";
+  if (note.length > 400) throw new Error("Catatan maksimal 400 karakter.");
+  const lead = {
+    id: uid("LD"),
+    name,
+    phone,
+    packageId: pkg.id,
+    source: "Agen",
+    sales: assignee,
+    stage: "Lead Baru" as const,
+    lastContact: DEMO_TODAY,
+    followUp: addDaysIso(DEMO_TODAY, 2),
+    notes: note ? [note] : ["Didaftarkan melalui Portal Agen"],
+    agentId: agent.id,
+    referralCode: agent.code,
+  };
+  s.leads.unshift(lead);
+  return lead;
+}
+export const PILGRIM_PAYMENT_METHODS = ["Transfer bank", "Virtual Account", "Setoran tunai"] as const;
+export function submitPilgrimPaymentConfirmation(
+  s: DemoState,
+  actorPilgrimId: string,
+  bookingId: string,
+  input: { amount: number; method: string; date?: string; reference?: string; proofName?: string },
+) {
+  const b = s.bookings.find(item => item.id === bookingId);
+  if (!b) throw new Error("Booking tidak ditemukan.");
+  if (!actorPilgrimId || b.jamaahId !== actorPilgrimId) throw new Error("Anda hanya dapat mengirim konfirmasi untuk booking milik sendiri.");
+  if (b.status !== "Aktif") throw new Error("Booking dibatalkan sehingga tidak dapat menerima pembayaran baru.");
+  const method = input.method.trim();
+  if (!PILGRIM_PAYMENT_METHODS.includes(method as (typeof PILGRIM_PAYMENT_METHODS)[number])) {
+    throw new Error("Pilih metode pembayaran simulasi yang tersedia.");
+  }
+  const cleanRef = (input.reference ?? "").trim();
+  const cleanProof = (input.proofName ?? "Bukti_Transfer_Simulasi.pdf").trim();
+  if (cleanRef.length > 60 || cleanProof.length > 60) throw new Error("Referensi atau nama berkas simulasi terlalu panjang.");
+  const duplicatePending = s.payments.some(
+    p => p.bookingId === b.id && p.status === "Menunggu" && p.amount === input.amount && p.method === method,
+  );
+  if (duplicatePending) throw new Error("Konfirmasi dengan nominal dan metode yang sama sedang menunggu verifikasi.");
+  if (cleanRef && s.payments.some(p => p.bookingId === b.id && p.status !== "Dikembalikan" && (p.reference ?? "").includes(cleanRef))) {
+    throw new Error("Nomor referensi tersebut sudah pernah dikirimkan pada booking ini.");
+  }
+  const reference = cleanRef ? `Bukti simulasi (${cleanProof}) · ${cleanRef}` : `Bukti simulasi (${cleanProof})`;
+  recordPayment(s, b.id, input.amount, method, input.date || DEMO_TODAY, reference.slice(0, 120));
+  return s.payments[0];
+}
+export function submitPilgrimDocument(
+  s: DemoState,
+  actorPilgrimId: string,
+  targetJamaahId: string,
+  docName: string,
+  sampleLabel: string,
+) {
+  if (!actorPilgrimId || actorPilgrimId !== targetJamaahId) throw new Error("Anda hanya dapat mengunggah dokumen milik sendiri.");
+  const j = s.jamaah.find(item => item.id === targetJamaahId);
+  if (!j || !(docName in j.documents)) throw new Error("Jenis dokumen tidak ditemukan.");
+  if (j.documents[docName] === "Terverifikasi") throw new Error("Dokumen sudah terverifikasi dan tidak perlu diunggah ulang.");
+  const cleanSample = sampleLabel.trim();
+  if (!cleanSample || cleanSample.length > 120) throw new Error("Pilih contoh dokumen simulasi yang valid.");
+  j.documents[docName] = "Diunggah";
+}

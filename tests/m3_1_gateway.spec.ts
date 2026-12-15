@@ -362,7 +362,8 @@ test("persona selection and mobile-first portal shells", async ({ page }, testIn
   expect(box!.height).toBeGreaterThanOrEqual(44);
   await bottom.getByRole("link", { name: "Pembayaran" }).click();
   await expect(page).toHaveURL(/\/portal\/jamaah\/pembayaran$/);
-  await expect(page.getByText("Segera hadir · M5.1")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Pembayaran & Invoice" })).toBeVisible();
+  await expect(page.getByText("Segera hadir · M5.1")).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath("m3_1-portal-mobile.png") });
   await bottom.getByRole("link", { name: "Lainnya" }).click();
   await expect(page.locator(".portal-card").first()).toContainText("Budi Santoso");
@@ -372,8 +373,9 @@ test("persona selection and mobile-first portal shells", async ({ page }, testIn
   await enterAs(page, "TOUR_LEADER");
   await expect(page.getByRole("heading", { name: "Belum ada penugasan keberangkatan" })).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(page.getByRole("navigation", { name: "Navigasi bawah" })).toBeHidden();
-  await expect(page.getByRole("navigation", { name: "Navigasi portal" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Navigasi bawah" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Navigasi portal" })).toHaveCount(0);
+  await expect(page.locator("header.portal-topbar nav")).toHaveCount(0);
 });
 
 test("refresh keeps the session; gateway reset needs confirmation and keeps the role", async ({ page }) => {

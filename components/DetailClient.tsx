@@ -9,6 +9,7 @@ import { StickyBar } from "@/components/StickyBar";
 import { WaDemoNote } from "@/components/WaDemoNote";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useBusinessToday } from "@/components/useBusinessToday";
+import { ReferralSessionNotice, usePublicReferral } from "@/components/PublicReferral";
 import type { Departure, OccupancyPrice } from "@/content/types";
 import { openDepartures, unavailableReason } from "@/lib/departures";
 import { hargaKeberangkatan, rupiah, rupiahSingkat, statusKeberangkatan, tanggalPanjang } from "@/lib/format";
@@ -58,6 +59,7 @@ export function DetailProvider({
   children: ReactNode;
 }) {
   const today = useBusinessToday(serverToday);
+  const referral = usePublicReferral();
   const open = useMemo(() => openDepartures(departures, today), [departures, today]);
   const [requested, setRequested] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -74,9 +76,14 @@ export function DetailProvider({
 
   // Keep the URL pointing at the date actually shown, so a shared link stays valid.
   useEffect(() => {
-    if (reason && dipilih) window.history.replaceState(null, "", `?d=${dipilih.date}`);
+    if (reason && dipilih) {
+      const sp = new URLSearchParams(window.location.search);
+      sp.set("d", dipilih.date);
+      window.history.replaceState(null, "", `?${sp.toString()}`);
+    }
   }, [reason, dipilih]);
 
+  const referralCode = referral?.code;
   const nilai: Pilihan = {
     namaPaket,
     open,
@@ -84,14 +91,16 @@ export function DetailProvider({
     harga: dipilih ? hargaKeberangkatan({ price: hargaDasar }, dipilih) : undefined,
     penuh: dipilih ? statusKeberangkatan(dipilih.seatsAvailable) === "sold-out" : false,
     wa: dipilih
-      ? linkWa({ kind: "paket", namaPaket, tanggal: dipilih.date, kota: dipilih.departureCity })
-      : linkWa({ kind: "umum" }),
+      ? linkWa({ kind: "paket", namaPaket, tanggal: dipilih.date, kota: dipilih.departureCity, referralCode })
+      : linkWa({ kind: "umum", referralCode }),
     requested,
     reason,
     pilih: (d) => {
       setSelectedId(d.id);
       setRequested(d.date);
-      window.history.replaceState(null, "", `?d=${d.date}`);
+      const sp = new URLSearchParams(window.location.search);
+      sp.set("d", d.date);
+      window.history.replaceState(null, "", `?${sp.toString()}`);
     },
   };
   return <Ctx.Provider value={nilai}>{children}</Ctx.Provider>;
@@ -132,6 +141,7 @@ function Pemberitahuan() {
 /** Step 1: choose a departure. Sold-out dates stay visible (and selectable for browsing). */
 export function PilihKeberangkatan() {
   const { open, dipilih, pilih, penuh } = usePilihan();
+  const referral = usePublicReferral();
 
   if (!dipilih) {
     return (
@@ -144,7 +154,7 @@ export function PilihKeberangkatan() {
           tanyakan rencana keberangkatan berikutnya.
         </p>
         <a
-          href={linkWa({ kind: "umum" })}
+          href={linkWa({ kind: "umum", referralCode: referral?.code })}
           target="_blank"
           rel="noopener noreferrer"
           data-wa-source="detail-tanpa-tanggal"
@@ -294,6 +304,7 @@ export function RingkasanPilihan() {
         <p className="mt-1 text-xs text-muted tabular-nums">Ber-3 {rupiahSingkat(harga.triple)} · ber-2 {rupiahSingkat(harga.double)}</p>
       </div>
       <TombolKonsultasi sumber="detail" className="mt-5 w-full" />
+      <ReferralSessionNotice className="mt-2.5" />
       <WaDemoNote className="mt-2" />
       <a href="#tanggal" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-emerald underline underline-offset-4">
         Ganti tanggal

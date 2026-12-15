@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { OperatorWaLink } from "@/components/PublicReferral";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { fotoKaabaHaji } from "@/content/photos";
-import { linkWa } from "@/lib/whatsapp";
 import { Kredit } from "./Motif";
 
 /**
@@ -48,8 +48,8 @@ export function HomeHero() {
                 Lihat Paket Umrah
                 <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
               </Link>
-              <a
-                href={linkWa({ kind: "umum" })}
+              <OperatorWaLink
+                context={{ kind: "umum" }}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-wa-source="hero"
@@ -58,7 +58,7 @@ export function HomeHero() {
               >
                 <WhatsAppIcon className="size-5" />
                 Konsultasi via WhatsApp
-              </a>
+              </OperatorWaLink>
             </div>
             <p className="relative mt-5 text-center text-sm text-muted" data-demo-note="umum">
               Situs demonstrasi: data travel fiktif, WhatsApp ke nomor contoh.{" "}

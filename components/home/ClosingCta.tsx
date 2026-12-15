@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { OperatorWaLink } from "@/components/PublicReferral";
 import { WaDemoNote } from "@/components/WaDemoNote";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import {
   fotoJendelaNabawi, fotoKaabaDekat, fotoKaabaHaji, fotoKubahHijau, fotoPayungNabawi, fotoTendaMina,
 } from "@/content/photos";
-import { linkWa } from "@/lib/whatsapp";
 import { Kredit, Ornamen } from "./Motif";
 
 /**
@@ -27,8 +27,8 @@ export function ClosingCta() {
             memilih paket yang sesuai, tanpa harus memutuskan hari ini.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a
-              href={linkWa({ kind: "umum" })}
+            <OperatorWaLink
+              context={{ kind: "umum" }}
               target="_blank"
               rel="noopener noreferrer"
               data-wa-source="cta-akhir"
@@ -37,7 +37,7 @@ export function ClosingCta() {
             >
               <WhatsAppIcon className="size-5" />
               Konsultasi via WhatsApp
-            </a>
+            </OperatorWaLink>
             <Link
               href="/jadwal-keberangkatan"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-card border border-ink/35 px-6 font-semibold transition-colors hover:border-ink/70"

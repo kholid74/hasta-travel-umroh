@@ -13,7 +13,7 @@ export type ModuleAccess = "read" | "write";
 /** Sensitive actions that cut across modules (Role Matrix §4). */
 export const actionIds = [
   "lead.create", "booking.create", "booking.cancel",
-  "payment.record", "payment.verify",
+  "payment.record", "payment.submit_proof", "payment.verify",
   "hpp.finalize",
   "commission.approve", "commission.pay",
   "document.upload", "document.verify", "visa.update",
@@ -101,7 +101,7 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
     description: "Portal mitra: jamaah binaan, komisi, dan jaringan.",
     destination: "Portal agen · ponsel",
     shell: "portal", home: "/portal/agen", persona: { kind: "agent", defaultId: "AGT-001" },
-    modules: {}, actions: [],
+    modules: {}, actions: ["lead.create"],
     portalTabs: [{ id: "", label: "Beranda", icon: "home" }, { id: "jamaah", label: "Jamaah", icon: "users" }, { id: "tim", label: "Tim", icon: "network" }, { id: "karier", label: "Karier", icon: "award" }, { id: "lainnya", label: "Lainnya", icon: "menu" }],
   },
   TOUR_LEADER: {
@@ -117,7 +117,7 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
     description: "Portal jamaah: pendaftaran, pembayaran, dokumen, dan perjalanan.",
     destination: "Portal jamaah · ponsel",
     shell: "portal", home: "/portal/jamaah", persona: { kind: "pilgrim", defaultId: "JMH-10288" },
-    modules: {}, actions: [],
+    modules: {}, actions: ["payment.submit_proof", "document.upload"],
     portalTabs: [{ id: "", label: "Beranda", icon: "home" }, { id: "pembayaran", label: "Pembayaran", icon: "wallet" }, { id: "dokumen", label: "Dokumen", icon: "file" }, { id: "perjalanan", label: "Perjalanan", icon: "plane" }, { id: "lainnya", label: "Lainnya", icon: "menu" }],
   },
 };
