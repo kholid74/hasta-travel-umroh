@@ -5,7 +5,7 @@ import { adminRoutes } from "@/content/admin/navigation";
 import { AdminScreen } from "@/components/admin/AdminScreen";
 import { AccessDenied } from "@/components/admin/AccessDenied";
 
-const DETAIL_ROUTES = ["jamaah", "paket", "booking", "invoice", "keberangkatan", "agen", "hpp", "haji-khusus"];
+const DETAIL_ROUTES = ["jamaah", "paket", "booking", "invoice", "keberangkatan", "agen", "komisi", "hpp", "haji-khusus"];
 
 export default async function AdminModulePage({ params }: { params: Promise<{ path: string[] }> }) {
   // Checked per page: layouts do not re-render on client navigation.

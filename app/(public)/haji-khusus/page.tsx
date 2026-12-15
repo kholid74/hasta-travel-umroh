@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Check, Hourglass, Plane, Wallet } from "lucide-react";
 import { hotelMeta } from "@/components/HotelDistanceBadge";
 import { CatatanDemo, JudulBagian, PageIntro, PenutupKonsultasi } from "@/components/public/ui";
+import { OperatorWaLink, ReferralSessionNotice } from "@/components/PublicReferral";
 import { TrustSection } from "@/components/TrustSection";
 import { WaDemoNote } from "@/components/WaDemoNote";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
@@ -10,7 +11,6 @@ import { fotoTendaMina } from "@/content/photos";
 import { REQUIREMENT_NOTE, hajiKhususRequirements } from "@/content/requirements";
 import type { HajiPackage } from "@/content/types";
 import { dolar } from "@/lib/format";
-import { linkWa } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Haji Khusus",
@@ -83,8 +83,8 @@ function ProgramKhusus({ paket }: { paket: HajiPackage }) {
       </details>
 
       <div className="mt-auto pt-6">
-        <a
-          href={linkWa({ kind: "haji", namaPaket: paket.name, kategori: "khusus" })}
+        <OperatorWaLink
+          context={{ kind: "haji", namaPaket: paket.name, kategori: "khusus" }}
           target="_blank"
           rel="noopener noreferrer"
           data-wa-source="haji-khusus"
@@ -93,7 +93,7 @@ function ProgramKhusus({ paket }: { paket: HajiPackage }) {
         >
           <WhatsAppIcon className="size-5" />
           Tanya program ini
-        </a>
+        </OperatorWaLink>
       </div>
     </article>
   );
@@ -168,8 +168,8 @@ export default function HajiKhususPage() {
       >
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap" data-sticky-hide>
           <a href="#program" className={tombolUtama}>Bandingkan program</a>
-          <a
-            href={linkWa({ kind: "haji", kategori: "khusus" })}
+          <OperatorWaLink
+            context={{ kind: "haji", kategori: "khusus" }}
             target="_blank"
             rel="noopener noreferrer"
             data-wa-source="haji-intro"
@@ -178,9 +178,10 @@ export default function HajiKhususPage() {
           >
             <WhatsAppIcon className="size-5" />
             Tanya masa tunggu
-          </a>
+          </OperatorWaLink>
         </div>
         <CatatanDemo className="mt-5" wa />
+        <ReferralSessionNotice className="mt-4 max-w-[42rem]" />
       </PageIntro>
 
       <div className="band-light">
@@ -285,8 +286,8 @@ export default function HajiKhususPage() {
                   <p><span className="font-semibold text-ink">Soal visa:</span> {p.quotaNote}</p>
                   <p><span className="font-semibold text-ink">Pembayaran:</span> {p.installmentNote}</p>
                 </div>
-                <a
-                  href={linkWa({ kind: "haji", namaPaket: p.name, kategori: "mujamalah" })}
+                <OperatorWaLink
+                  context={{ kind: "haji", namaPaket: p.name, kategori: "mujamalah" }}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-wa-source="haji-mujamalah"
@@ -295,7 +296,7 @@ export default function HajiKhususPage() {
                 >
                   <WhatsAppIcon className="size-5" />
                   Tanya ketersediaan & ketentuan
-                </a>
+                </OperatorWaLink>
               </article>
             ))}
           </div>
@@ -312,8 +313,8 @@ export default function HajiKhususPage() {
         judul="Ingin memperkirakan tahun keberangkatan Anda?"
         lead={<p>Tanyakan masa tunggu terkini, setoran awal, dan skema cicilan. Pesan WhatsApp sudah berisi pertanyaan dasarnya.</p>}
       >
-        <a
-          href={linkWa({ kind: "haji", kategori: "khusus" })}
+        <OperatorWaLink
+          context={{ kind: "haji", kategori: "khusus" }}
           target="_blank"
           rel="noopener noreferrer"
           data-wa-source="haji-penutup"
@@ -322,7 +323,7 @@ export default function HajiKhususPage() {
         >
           <WhatsAppIcon className="size-5" />
           Konsultasi Haji Khusus
-        </a>
+        </OperatorWaLink>
         <WaDemoNote className="mt-4" />
       </PenutupKonsultasi>
     </main>

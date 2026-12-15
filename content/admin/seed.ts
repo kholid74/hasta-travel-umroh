@@ -18,6 +18,16 @@ import { createCostingSeed } from "./costing";
 import { createHajjSeed, hajjCostItems } from "./hajj";
 import { personaUsers } from "./roles";
 import { createDefaultCareerRuleSet } from "./career";
+import {
+  approvePayout,
+  cancelBooking,
+  createDefaultCommissionPolicies,
+  createDefaultRewardPrograms,
+  derivedCommissionStatus,
+  markPayoutPaid,
+  preparePayout,
+  reconcileCommissions,
+} from "@/lib/admin/commissions";
 
 export const DEMO_TODAY = "2026-10-02";
 export const documentNames = ["KTP", "KK", "Paspor", "Foto", "Vaksin", "Buku nikah", "Akta kelahiran", "Asuransi"];
@@ -333,6 +343,11 @@ export function createSeed(): DemoState {
     attendanceSessions,
     incidents,
     itineraryProgress,
+    commissionPolicies: createDefaultCommissionPolicies(),
+    commissionLedger: [],
+    rewardPrograms: createDefaultRewardPrograms(),
+    rewardAchievements: [],
+    payouts: [],
     rooms: departures.flatMap(d => ["Makkah", "Madinah"].flatMap(hotel => Array.from({ length: 4 }, (_, i) => ({ id: `${d.id}-${hotel}-${i}`, departureId: d.id, hotel: hotel as "Makkah" | "Madinah", number: String(1201 + i), capacity: i < 2 ? 4 : i === 2 ? 3 : 2, gender: i % 2 ? "Perempuan" as const : "Laki-laki" as const, jamaahIds: bookings.filter(b => b.departureId === d.id).map(b => jamaah.find(j => j.id === b.jamaahId)!).filter(j => j.gender === (i % 2 ? "Perempuan" : "Laki-laki")).slice(i < 2 ? 0 : 3, i < 2 ? 3 : 4).map(j => j.id) })))),
     expenses: departures.flatMap((d, i) => ["Tiket pesawat", "Hotel", "Visa", "Transportasi", "Katering", "Pembimbing", "Handling", "Perlengkapan", "Marketing", "Lainnya"].map((category, k) => ({ id: `EXP-${i}-${k}`, departureId: d.id, category, vendor: [d.airline, "Al Haramain Hospitality", "Nusantara Visa Services", "Al Noor Transport"][k % 4], amount: [90000000, 45000000, 12000000, 8000000, 6500000, 4000000, 2000000, 4000000, 1500000, 1000000][k] * (i === 0 ? 1 : 0.25), date: "2026-09-28", status: k % 3 === 0 ? "Menunggu" as const : "Dibayar" as const }))),
     inventory: ["Koper Besar", "Koper Kabin", "Tas Paspor", "Kain Ihram", "Mukena", "Seragam Batik", "Buku Manasik", "ID Card", "Luggage Tag"].map((name, i) => ({ id: `ITM-${i + 1}`, name, stock: i === 6 ? 42 : 80 + i * 5, minimum: 25 })),
@@ -351,5 +366,59 @@ export function createSeed(): DemoState {
     permissions: { Owner: ["Dashboard", "Jamaah", "Pembayaran", "Pengeluaran", "Laporan", "Edit Paket", "Kelola User"], "Super Admin": ["Dashboard", "Jamaah", "Pembayaran", "Pengeluaran", "Laporan", "Edit Paket", "Kelola User"], Operations: ["Dashboard", "Jamaah", "Edit Paket"], Finance: ["Dashboard", "Jamaah", "Pembayaran", "Pengeluaran", "Laporan"], Sales: ["Dashboard", "Jamaah"], "Document Officer": ["Dashboard", "Jamaah"], "Tour Leader": ["Dashboard", "Jamaah"] },
     settings: { name: company.name, license: company.licensePPIU, address: company.address.street, phone: "08000000000", email: "info@hasta.example", website: "https://hasta-travel-umroh.vercel.app", branches: "Jakarta, Bandung, Surabaya", bank: company.bank.name, account: company.bank.accountNumber, accountHolder: company.bank.accountHolder, color: "#f0a62b", notifications: "Aktif", documents: documentNames.join(", "), room: "Quad", duration: "9", session: "8 jam" }, broadcasts,
   };
-  return { ...state, ...initializeInventory(state) };
+  const SEED_TS = "2026-10-02T09:00:00.000Z";
+  const demo: DemoState = { ...state, ...initializeInventory(state) };
+  // Historical cancelled booking scenario on JMH-10327 (keeps all 51 active pilgrims/bookings intact)
+  const histPkg = demo.packages.find(p => p.id === demo.departures[1].packageId)!;
+  demo.bookings.push({
+    id: "BK-2026049",
+    productType: "UMRAH",
+    jamaahId: "JMH-10327",
+    departureId: demo.departures[1].id,
+    roomType: "Quad",
+    total: histPkg.price.quad,
+    date: "2026-09-05",
+    due: "2026-09-25",
+    status: "Aktif",
+    attribution: {
+      agentId: "AGT-007",
+      source: "MIGRATED",
+      code: "HASTA-UF07",
+      attributedAt: "2026-09-05",
+      attributedBy: "USR-2",
+      lockedAt: "2026-09-25",
+      uplineSnapshot: uplinesFor("AGT-007"),
+      levelSnapshot: "CL-3",
+    },
+  });
+  demo.payments.push({
+    id: "PAY-49-REV",
+    bookingId: "BK-2026049",
+    amount: histPkg.price.quad,
+    date: "2026-09-25",
+    method: "Transfer bank",
+    status: "Terverifikasi",
+  });
+  reconcileCommissions(demo, "USR-1", SEED_TS);
+  cancelBooking(demo, "BK-2026049", "USR-3", SEED_TS);
+  const payableFor = (agentId: string) =>
+    demo.commissionLedger.filter(
+      e => e.agentId === agentId && e.amount > 0 && derivedCommissionStatus(e, demo, DEMO_TODAY) === "PAYABLE",
+    );
+  const agt1Payable = payableFor("AGT-001").slice(0, 2);
+  if (agt1Payable.length > 0) {
+    const po1 = preparePayout(demo, "AGT-001", agt1Payable.map(e => e.id), "September 2026", "USR-3", DEMO_TODAY, { id: "PO-SEED-1", timestamp: SEED_TS });
+    approvePayout(demo, po1.id, "USR-4", DEMO_TODAY, SEED_TS);
+    markPayoutPaid(demo, po1.id, "TRF-SIM-20260930-01", "USR-3", DEMO_TODAY, SEED_TS);
+  }
+  const agt3Payable = payableFor("AGT-003").slice(0, 1);
+  if (agt3Payable.length > 0) {
+    const po2 = preparePayout(demo, "AGT-003", agt3Payable.map(e => e.id), "Oktober 2026", "USR-3", DEMO_TODAY, { id: "PO-SEED-2", timestamp: SEED_TS });
+    approvePayout(demo, po2.id, "USR-4", DEMO_TODAY, SEED_TS);
+  }
+  const agt2Payable = payableFor("AGT-002").slice(0, 1);
+  if (agt2Payable.length > 0) {
+    preparePayout(demo, "AGT-002", agt2Payable.map(e => e.id), "Oktober 2026", "USR-3", DEMO_TODAY, { id: "PO-SEED-3", timestamp: SEED_TS });
+  }
+  return demo;
 }

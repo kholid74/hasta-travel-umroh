@@ -15,7 +15,8 @@ export const actionIds = [
   "lead.create", "booking.create", "booking.cancel",
   "payment.record", "payment.submit_proof", "payment.verify",
   "hpp.finalize",
-  "commission.approve", "commission.pay",
+  "agent.hierarchy", "agent.period_lock",
+  "commission.policy", "payout.prepare", "commission.approve", "commission.pay",
   "document.upload", "document.verify", "visa.update",
   "departure.assign_tl", "transport.assign",
   "attendance.record", "incident.report", "incident.resolve", "itinerary.update",
@@ -64,7 +65,7 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
     destination: "Dashboard eksekutif",
     shell: "admin", home: "/admin/dashboard", persona: { kind: "staff", defaultId: "USR-4" },
     modules: access(ALL_SLUGS.filter(s => s !== "settings"), ["notifikasi", "paket", "haji-khusus", "hpp", "settings"]),
-    actions: ["booking.cancel", "hpp.finalize", "commission.approve", "notification.read"],
+    actions: ["booking.cancel", "hpp.finalize", "agent.hierarchy", "agent.period_lock", "commission.policy", "commission.approve", "notification.read"],
   },
   SALES_CS: {
     id: "SALES_CS", label: "Sales & Customer Service", shortLabel: "Sales & CS",
@@ -86,7 +87,7 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
       [...STAFF_BASE, "booking", "jamaah", "paket", "haji-khusus", "keberangkatan", "agen", "perlengkapan", "laporan", "analytics", "aktivitas", "settings"],
       ["notifikasi", "hpp", "pembayaran", "invoice", "pengeluaran", "komisi", "vendor"],
     ),
-    actions: ["payment.record", "payment.verify", "booking.cancel", "commission.pay", "notification.read"],
+    actions: ["payment.record", "payment.verify", "booking.cancel", "agent.period_lock", "payout.prepare", "commission.pay", "notification.read"],
   },
   OPERATIONS: {
     id: "OPERATIONS", label: "Operasional", shortLabel: "Operasional",
@@ -110,7 +111,7 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
     destination: "Portal agen · ponsel",
     shell: "portal", home: "/portal/agen", persona: { kind: "agent", defaultId: "AGT-001" },
     modules: {}, actions: ["lead.create"],
-    portalTabs: [{ id: "", label: "Beranda", icon: "home" }, { id: "jamaah", label: "Jamaah", icon: "users" }, { id: "tim", label: "Tim", icon: "network" }, { id: "karier", label: "Karier", icon: "award" }, { id: "lainnya", label: "Lainnya", icon: "menu" }],
+    portalTabs: [{ id: "", label: "Beranda", icon: "home" }, { id: "jamaah", label: "Jamaah", icon: "users" }, { id: "tim", label: "Tim", icon: "network" }, { id: "komisi", label: "Komisi", icon: "wallet" }, { id: "lainnya", label: "Lainnya", icon: "menu" }],
   },
   TOUR_LEADER: {
     id: "TOUR_LEADER", label: "Tour Leader", shortLabel: "Tour Leader",

@@ -29,7 +29,7 @@ async function assertNoHorizontalOverflow(page: Page) {
 }
 
 test("Wave 2 domain guardrails, v4->v5 migration, and negative security checks", () => {
-  expect(CURRENT_DEMO_VERSION).toBe(5);
+  expect(CURRENT_DEMO_VERSION).toBeGreaterThanOrEqual(5);
 
   // Verify v2 and v3 frozen fixtures migrate cleanly forward to v5 without data loss
   const upgradedV2 = decodeDemo(FIXTURE_V2);
@@ -240,6 +240,7 @@ test("Cross-role Wave 2: Ops assignment & transport, TL presensi/insiden/itinera
 
   // Insiden: select dep0 & report field incident
   await page.getByRole("navigation", { name: "Navigasi bawah" }).getByRole("link", { name: "Insiden" }).click();
+  await expect(page).toHaveURL(/\/portal\/tour-leader\/insiden/);
   await page.getByLabel("Pilih keberangkatan ditugaskan").selectOption(dep0.id);
   await page.getByRole("button", { name: "Laporkan insiden" }).click();
   const iDialog = page.getByRole("dialog");

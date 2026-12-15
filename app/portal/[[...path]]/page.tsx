@@ -12,7 +12,7 @@ export default async function PortalPage({ params }: { params: Promise<{ path?: 
   const section = path[1] ?? "";
   const known =
     (roles[session.role].portalTabs ?? []).some(t => t.id === section)
-    || (session.role === "AGENT" && (section === "komisi" || section === "leads"))
+    || (session.role === "AGENT" && ["komisi", "payout", "leads", "karier", "paket", "promosi"].includes(section))
     || (session.role === "TOUR_LEADER" && ["itinerary", "perlengkapan", "pengumuman", "riwayat"].includes(section))
     || (session.role === "PILGRIM" && (section === "perlengkapan" || section === "profil"));
   if (path[0] !== own || path.length > 2 || !known) redirect(homeFor(session.role));

@@ -7,6 +7,7 @@ import { Badge, DataTable, Empty, Fields, Modal, PageHeader, Panel, Person, Stat
 import { rupiah, rupiahSingkat } from "@/lib/format";
 import { dateLabel, uid } from "@/lib/admin/model";
 import AgentManagement from "./AgentManagement";
+import Commissions from "./Commissions";
 
 export default function Partners({ module, id }: { module: string; id?: string }) {
   const { state, transact, can } = useDemo();
@@ -16,6 +17,9 @@ export default function Partners({ module, id }: { module: string; id?: string }
 
   if (module === "agen") {
     return <AgentManagement id={id} />;
+  }
+  if (module === "komisi") {
+    return <Commissions id={id} />;
   }
   const agent = state.agents.find(a => a.id === id);
   const agentBookings = (id: string) => state.bookings.filter(b => b.status === "Aktif" && state.jamaah.find(j => j.id === b.jamaahId)?.agentId === id);

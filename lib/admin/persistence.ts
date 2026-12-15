@@ -59,6 +59,29 @@ export function decodeDemo(raw: string): DemoState {
       if (!state.departures.some(d => d.id === a.departureId)) throw new Error();
       if (new Set(a.records.map(r => r.jamaahId)).size !== a.records.length) throw new Error();
     }
+    if (new Set(state.commissionPolicies.map(p => `${p.id}@${p.version}`)).size !== state.commissionPolicies.length) throw new Error();
+    if (new Set(state.commissionLedger.map(e => e.id)).size !== state.commissionLedger.length) throw new Error();
+    if (new Set(state.commissionLedger.map(e => e.key)).size !== state.commissionLedger.length) throw new Error();
+    for (const e of state.commissionLedger) {
+      if (!Number.isSafeInteger(e.amount) || !state.agents.some(a => a.id === e.agentId)) throw new Error();
+      if (e.bookingId && !state.bookings.some(b => b.id === e.bookingId)) throw new Error();
+    }
+    const seenPayoutEntries = new Set<string>();
+    if (new Set(state.payouts.map(p => p.id)).size !== state.payouts.length) throw new Error();
+    for (const po of state.payouts) {
+      if (!state.agents.some(a => a.id === po.agentId)) throw new Error();
+      if (!["DRAFT", "APPROVED", "PAID", "VOID"].includes(po.status)) throw new Error();
+      const entries = state.commissionLedger.filter(e => po.entryIds.includes(e.id));
+      const gross = entries.filter(e => e.amount > 0).reduce((s, e) => s + e.amount, 0);
+      const deductions = entries.filter(e => e.amount < 0).reduce((s, e) => s + e.amount, 0);
+      if (po.status !== "VOID" && (po.gross !== gross || po.deductions !== deductions || po.net !== gross + deductions)) throw new Error();
+      if (po.status !== "VOID") {
+        for (const eid of po.entryIds) {
+          if (seenPayoutEntries.has(eid)) throw new Error();
+          seenPayoutEntries.add(eid);
+        }
+      }
+    }
     return state;
   } catch { throw new Error("Data demo tersimpan tidak dapat dibaca atau versinya tidak didukung. Reset data demo untuk kembali ke contoh awal."); }
 }

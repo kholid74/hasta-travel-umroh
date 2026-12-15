@@ -3,13 +3,18 @@ import { initializeInventory } from "@/content/admin/inventory";
 import { personaUsers, roleIdFromLabel } from "@/content/admin/roles";
 import { createDefaultCareerRuleSet, generateAgentCode, levelIdFromLabel } from "@/content/admin/career";
 import { buildManasikAttendanceSessions, buildVehiclesFromState } from "./field-operations";
+import {
+  createDefaultCommissionPolicies,
+  createDefaultRewardPrograms,
+  reconcileCommissions,
+} from "./commissions";
 
 /**
  * Ordered, deterministic, idempotent storage migrations. Each step upgrades a state of
  * version N to N+1 in place and runs BEFORE the shape check in decodeDemo, so adding
  * fields to the seed never forces users to reset their saved demo.
  */
-export const CURRENT_DEMO_VERSION = 5;
+export const CURRENT_DEMO_VERSION = 6;
 
 type Draft = Record<string, unknown> & Partial<DemoState>;
 const steps: Record<number, (state: Draft) => void> = {
@@ -147,6 +152,27 @@ const steps: Record<number, (state: Draft) => void> = {
       createdBy: typeof b.createdBy === "string" ? b.createdBy : "USR-1",
       targetJamaahIds: Array.isArray(b.targetJamaahIds) ? b.targetJamaahIds : [],
     }));
+  },
+  // v5 → v6 (HT-SC-02D Wave 3): Agent Commission Policies, Ledger, Rewards & Payouts.
+  // Preserves all existing hierarchy, career, attribution, payment, and Wave 2 field-ops records
+  // without retroactively rewriting or duplicating commission entries.
+  5: state => {
+    if (!Array.isArray(state.commissionPolicies) || state.commissionPolicies.length === 0) {
+      state.commissionPolicies = createDefaultCommissionPolicies();
+    }
+    if (!Array.isArray(state.rewardPrograms) || state.rewardPrograms.length === 0) {
+      state.rewardPrograms = createDefaultRewardPrograms();
+    }
+    if (!Array.isArray(state.rewardAchievements)) {
+      state.rewardAchievements = [];
+    }
+    if (!Array.isArray(state.payouts)) {
+      state.payouts = [];
+    }
+    if (!Array.isArray(state.commissionLedger)) {
+      state.commissionLedger = [];
+      reconcileCommissions(state as DemoState, "MIGRATION-V6", "2026-10-02T09:00:00.000Z");
+    }
   },
 };
 

@@ -35,7 +35,8 @@ export function OwnerDashboard() {
     try { const r = calculateCosting(c!); return { t, c: c!, profit: r.profit, margin: r.margin }; } catch { return { t, c: c!, profit: null, margin: null }; }
   });
   const drafts = costings.filter(x => x.c.status === "Draft").length;
-  const agentsPending = state.agents.filter(a => a.status === "Menunggu").length;
+  const draftPayouts = (state.payouts ?? []).filter(p => p.status === "DRAFT");
+  const eligibleRewards = (state.rewardAchievements ?? []).filter(a => a.status === "ELIGIBLE");
   const inProgressDeps = state.departures.filter(d => d.status === "Berangkat");
   const openIncidents = (state.incidents ?? []).filter(i => i.status !== "RESOLVED");
   const highIncidents = openIncidents.filter(i => i.severity === "HIGH");
@@ -63,7 +64,7 @@ export function OwnerDashboard() {
           <QueueLink href="/admin/pembayaran" icon={Clock3} title={`${pending.length} pembayaran menunggu verifikasi`} sub="Diverifikasi oleh Finance" />
           <QueueLink href="/admin/hpp" icon={Scale} title={`${drafts} costing HPP belum final`} sub="Finalisasi oleh Owner atau Superadmin" />
           <QueueLink href={openIncidents[0] ? `/admin/keberangkatan/${openIncidents[0].departureId}` : "/admin/keberangkatan"} icon={FileWarning} title={`${openIncidents.length} insiden lapangan aktif`} sub={`${highIncidents.length} prioritas tinggi · ${attendanceAbsent} eksepsi presensi · ${unassignedTlDeps.length} belum ada Tour Leader`} />
-          <QueueLink href="/admin/komisi" icon={Users} title={`${agentsPending} agen dengan komisi menunggu`} sub="Model komisi saat ini (estimasi per jamaah)" />
+          <QueueLink href="/admin/komisi" icon={Users} title={`${draftPayouts.length} payout menunggu persetujuan Owner`} sub={`${eligibleRewards.length} reward menunggu persetujuan · total ${rupiahSingkat(draftPayouts.reduce((s, p) => s + p.net, 0))}`} />
         </div>
       </Panel>
     </div>
@@ -116,6 +117,7 @@ export function SalesDashboard() {
 export function FinanceDashboard() {
   const { state, active, month, firstName } = useCommon();
   const pending = state.payments.filter(p => p.status === "Menunggu").sort((a, b) => a.date.localeCompare(b.date));
+  const approvedPayouts = (state.payouts ?? []).filter(p => p.status === "APPROVED");
   const received = state.payments.filter(p => p.status === "Terverifikasi" && p.date.startsWith(month));
   const receivable = active.reduce((n, b) => n + outstanding(state, b), 0);
   const overdue = active.filter(b => paymentStatus(state, b) === "Jatuh tempo");
@@ -139,8 +141,8 @@ export function FinanceDashboard() {
         <div className="panel-body stack">{largest.map(b => { const j = state.jamaah.find(j => j.id === b.jamaahId)!; return <div className="flex-between" key={b.id}><Person name={j.name} sub={`${b.id} · ${paymentStatus(state, b)}`} href={`/admin/invoice/${b.id}`} /><b>{rupiah(outstanding(state, b))}</b></div>; })}</div>
       </Panel>
     </div>
-    <Panel title="Dokumen keuangan" subtitle="PDF dibuat dari data yang sama: invoice & statement per booking aktif, kuitansi per pembayaran terverifikasi">
-      <div className="payment-split"><div><strong>{active.length}</strong><small>Invoice & statement tersedia</small></div><div><strong>{state.payments.filter(p => p.status === "Terverifikasi" && active.some(b => b.id === p.bookingId)).length}</strong><small>Kuitansi tersedia</small></div><div><strong>{state.bookings.filter(b => b.status === "Batal").length}</strong><small>Booking batal (tanpa dokumen)</small></div></div>
+    <Panel title="Dokumen keuangan & pencairan" subtitle="PDF dibuat dari data yang sama: invoice, kuitansi, statement, dan slip pencairan komisi" action={<Link href="/admin/komisi" className="text-button">{approvedPayouts.length ? `${approvedPayouts.length} pencairan siap dibayar →` : "Buka komisi →"}</Link>}>
+      <div className="payment-split"><div><strong>{active.length}</strong><small>Invoice &amp; laporan tersedia</small></div><div><strong>{state.payments.filter(p => p.status === "Terverifikasi" && active.some(b => b.id === p.bookingId)).length}</strong><small>Kuitansi tersedia</small></div><div><strong>{approvedPayouts.length}</strong><small>Pencairan disetujui siap dibayar ({rupiahSingkat(approvedPayouts.reduce((s, p) => s + p.net, 0))})</small></div></div>
     </Panel>
   </>;
 }

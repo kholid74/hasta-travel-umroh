@@ -1,12 +1,26 @@
 import { PDFDocument, rgb, type PDFFont, type RGB } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import type { financialDocument } from "./financial-documents";
+import type {
+  commissionStatementDocument,
+  financialDocument,
+  packageBrochureDocument,
+  payoutSlipDocument,
+} from "./financial-documents";
 import { documentMoney } from "./financial-documents";
 import type { ItemSnapshot } from "@/content/admin/inventory";
 
 export type FinancialPDFAssets = { logo: Uint8Array; regular: Uint8Array; bold: Uint8Array };
 type FinancialModel = ReturnType<typeof financialDocument>;
 export type HandoverPDFModel = { id: string; kind: "handover"; title: string; presentation: Pick<FinancialModel["presentation"], "customer" | "phone" | "bookingId" | "product" | "description" | "legacyDescription" | "issued" | "generated" | "due" | "status" | "assumptions" | "instructions"> & { recipient: string; receivedAt: string; operator: string; warehouse: string; notes: string; items: ItemSnapshot[] } };
+export type PayoutSlipPDFModel = ReturnType<typeof payoutSlipDocument>;
+export type CommissionStatementPDFModel = ReturnType<typeof commissionStatementDocument>;
+export type PackageBrochurePDFModel = ReturnType<typeof packageBrochureDocument>;
+export type RenderablePDFModel =
+  | FinancialModel
+  | HandoverPDFModel
+  | PayoutSlipPDFModel
+  | CommissionStatementPDFModel
+  | PackageBrochurePDFModel;
 async function browserAssets(): Promise<FinancialPDFAssets> {
   const read = async (path: string) => {
     const response = await fetch(path);
@@ -17,7 +31,7 @@ async function browserAssets(): Promise<FinancialPDFAssets> {
   return { logo, regular, bold };
 }
 
-export async function renderFinancialPDF(model: FinancialModel | HandoverPDFModel, assets?: FinancialPDFAssets) {
+export async function renderFinancialPDF(model: RenderablePDFModel, assets?: FinancialPDFAssets) {
   const source = assets ?? await browserAssets();
   const pdf = await PDFDocument.create(); pdf.registerFontkit(fontkit);
   const regular = await pdf.embedFont(source.regular, { subset: true }), bold = await pdf.embedFont(source.bold, { subset: true });
@@ -53,7 +67,7 @@ export async function renderFinancialPDF(model: FinancialModel | HandoverPDFMode
     text("hasta", 91, 20, 29, bold, white);
     text("TRAVEL WORKSPACE", 93, 59, 8, regular, rgb(.91, .77, .49));
     const title = model.kind === "receipt" ? "Payment Receipt" : model.title;
-    const size = model.kind === "statement" ? 20 : 24;
+    const size = ["statement", "commission_statement", "package_brochure", "payout_slip"].includes(model.kind) ? 20 : 24;
     text(title, 553.28 - bold.widthOfTextAtSize(title, size), 25, size, bold, white);
     text("DOKUMEN DEMO", 553.28 - regular.widthOfTextAtSize("DOKUMEN DEMO", 8), 61, 8, regular, rgb(.91, .77, .49));
     rect(left, 95, width, 2, gold); y = 116;
@@ -103,7 +117,18 @@ export async function renderFinancialPDF(model: FinancialModel | HandoverPDFMode
     const start = y; text("Diterbitkan oleh", left, start, 9, regular, muted);
     text("Hasta Travel", left, start + 19, 14, bold);
     text("Penerbit demo fiktif", left, start + 42, 9, regular, muted);
-    text("Pemilik akun / jamaah", 310, start, 9, regular, muted);
+    text(
+      model.kind === "payout_slip" || model.kind === "commission_statement"
+        ? "Mitra penerima"
+        : model.kind === "package_brochure"
+          ? "Referensi / kontak"
+          : "Pemilik akun / jamaah",
+      310,
+      start,
+      9,
+      regular,
+      muted,
+    );
     let t = start + 19;
     const names = wrap(d.customer, 243, 14, bold);
     for (const row of names.slice(0, 3)) { text(row, 310, t, 14, bold); t += 19; }
@@ -174,7 +199,61 @@ export async function renderFinancialPDF(model: FinancialModel | HandoverPDFMode
     if (model.kind !== "invoice") paragraph("Hanya pembayaran Terverifikasi mengurangi tagihan. Menunggu dan Dikembalikan tidak dihitung dalam total pembayaran terverifikasi.", 8);
   }
   header(); metadata();
-  if (model.kind === "handover") {
+  if (model.kind === "payout_slip") {
+    const d = model.presentation;
+    ensure(106);
+    rect(left, y, width, 92, ink);
+    text("Total Pencairan Bersih", left + 18, y + 12, 9, regular, rgb(.91, .77, .49));
+    amount(d.net, left + 18, y + 28, 260, 22, white);
+    text(`Bruto: ${documentMoney(d.gross)} | Potongan: ${documentMoney(d.deductions)}`, left + 18, y + 60, 8, regular, white);
+    text(`Ref: ${d.reference} | Tgl Bayar: ${d.paidAt}`, left + 18, y + 73, 8, regular, rgb(.91, .77, .49));
+    y += 108;
+    packagePanel();
+    table(
+      "Ringkasan Komponen Komisi",
+      ["Kategori", "Nominal (IDR)"],
+      [width - 160, 160],
+      [
+        ["Komisi Langsung", documentMoney(d.directTotal)],
+        ["Komisi Jaringan", documentMoney(d.overrideTotal)],
+        ["Bonus / Penyesuaian / Pembalikan", documentMoney(d.adjustmentTotal)],
+        ["Total Bersih", documentMoney(d.net)],
+      ],
+      1,
+    );
+    table(
+      "Rincian Entri Pencairan",
+      ["Referensi", "Jenis", "Kebijakan", "Tanggal", "Nominal (IDR)"],
+      [85, 110, 95, 85, width - 375],
+      d.items.map(it => [`${it.id}\n${it.bookingId}`, it.typeLabel, it.policyRef, it.earnedOn, documentMoney(it.amount)]),
+      4,
+    );
+  } else if (model.kind === "commission_statement") {
+    const d = model.presentation;
+    ensure(106);
+    rect(left, y, width, 92, ink);
+    text("Total Komisi Tercatat", left + 18, y + 12, 8, regular, white);
+    text(documentMoney(d.netTotal), left + 18, y + 26, 15, bold, white);
+    text(`Sudah Dibayar: ${documentMoney(d.paidTotal)}`, left + 18, y + 54, 9, regular, rgb(.91, .77, .49));
+    rect(left + 295, y + 16, .6, 62, rgb(.35, .48, .40));
+    text("Siap / Dalam Pencairan", left + 314, y + 16, 9, regular, rgb(.91, .77, .49));
+    amount(d.payableTotal, left + 314, y + 38, width - 332, 20, rgb(1, .87, .60));
+    y += 108;
+    packagePanel();
+    table(
+      "Buku Besar Komisi Mitra",
+      ["Referensi", "Jenis", "Tanggal", "Status", "Nominal (IDR)"],
+      [90, 115, 80, 95, width - 380],
+      d.items.map(it => [`${it.id}\n${it.bookingId}`, it.typeLabel, it.earnedOn, it.statusLabel, documentMoney(it.amount)]),
+      4,
+    );
+  } else if (model.kind === "package_brochure") {
+    const d = model.presentation;
+    packagePanel();
+    paragraph(d.hotelSummary, 9, ink);
+    table("Pilihan Harga Paket (Simulasi)", ["Tipe / Opsi", "Harga", "Keterangan"], [180, 180, width - 360], d.pricingRows, 1);
+    table("Jadwal & Ketersediaan", ["Tanggal / Tahap", "Maskapai / Rincian", "Ketersediaan"], [165, 195, width - 360], d.scheduleRows);
+  } else if (model.kind === "handover") {
     const d = model.presentation;
     packagePanel();
     table("Detail penyerahan", ["Tanggal / gudang", "Penerima / operator demo"], [255, width - 255], [[`${d.receivedAt}\n${d.warehouse}`, `${d.recipient}\nOperator: ${d.operator}`]]);
@@ -221,7 +300,20 @@ export async function renderFinancialPDF(model: FinancialModel | HandoverPDFMode
     if (model.kind === "invoice") text("Hanya pembayaran Terverifikasi mengurangi tagihan. Menunggu dan Dikembalikan tidak dihitung.", left, 751, 7, regular, muted);
     rule(765);
     text("DEMO", left, 778, 8, bold, gold);
-    text(model.kind === "handover" ? "Bukti perlengkapan simulasi. Ruang pengakuan bukan tanda tangan yang ditangkap atau diverifikasi." : "Bukan faktur pajak atau bukti pembayaran riil. Tidak menyatakan kepatuhan pajak.", left + 40, 778, 7, regular, muted);
+    text(
+      model.kind === "handover"
+        ? "Bukti perlengkapan simulasi. Ruang pengakuan bukan tanda tangan yang ditangkap atau diverifikasi."
+        : model.kind === "payout_slip" || model.kind === "commission_statement"
+          ? "Dokumen komisi simulasi showcase. Tidak ada transfer dana riil atau pemotongan pajak."
+          : model.kind === "package_brochure"
+            ? "Brosur paket simulasi showcase. Harga, jadwal, dan kuota mengikuti data demo."
+            : "Bukan faktur pajak atau bukti pembayaran riil. Tidak menyatakan kepatuhan pajak.",
+      left + 40,
+      778,
+      7,
+      regular,
+      muted,
+    );
     text("Snapshot saat penerbitan. Periksa status terbaru di workspace.", left, 794, 7, regular, muted);
     const counter = `${i + 1} / ${all.length}`;
     text(counter, left + width - bold.widthOfTextAtSize(counter, 8), 807, 8, bold, muted);

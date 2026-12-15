@@ -4,6 +4,8 @@ import { ancestorsOf } from "@/content/admin/career";
 import { kitReady } from "./inventory";
 import { validDate } from "./hajj";
 import { DEMO_TODAY, newJamaah } from "@/content/admin/seed";
+import { cancelBooking, reconcileCommissions } from "./commissions";
+export { cancelBooking };
 
 export const uid = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 export const dateLabel = (iso: string) => iso ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso.slice(0, 10) + "T00:00:00Z")) : "Belum diisi";
@@ -139,6 +141,9 @@ export function verifyPayment(s: DemoState, id: string) {
     b.attribution.levelSnapshot = agent?.levelId ?? "";
     b.attribution.uplineSnapshot = ancestorsOf(s, agent?.id ?? "");
   }
+  if (Array.isArray(s.commissionPolicies) && s.commissionPolicies.length) {
+    reconcileCommissions(s, "USR-3");
+  }
   const lead = s.leads.find(l => l.bookingId === b.id);
   if (lead && outstanding(s, b) === 0) lead.stage = "Won";
 }
@@ -196,10 +201,12 @@ export function submitAgentLead(
     throw new Error("Isi nama minimal 3 karakter dan nomor telepon yang valid.");
   }
   const pkg = s.packages.find(p => p.id === input.packageId && p.status === "Terbit");
-  if (!pkg) throw new Error("Pilih paket umrah aktif yang tersedia.");
+  const hajjPkg = !pkg ? s.hajjPackages.find(p => p.id === input.packageId && p.status === "Open") : undefined;
+  const targetPkgId = pkg?.id ?? hajjPkg?.id ?? "";
+  if (!targetPkgId) throw new Error("Pilih paket umrah atau haji khusus yang aktif.");
   const normalizedPhone = phone.replace(/\D/g, "");
   const duplicate = s.leads.some(
-    l => l.agentId === agent.id && l.packageId === pkg.id && l.phone.replace(/\D/g, "") === normalizedPhone && l.stage !== "Lost",
+    l => l.agentId === agent.id && l.packageId === targetPkgId && l.phone.replace(/\D/g, "") === normalizedPhone && l.stage !== "Lost",
   );
   if (duplicate) throw new Error("Prospek dengan nomor dan paket yang sama sudah terdaftar dalam daftar Anda.");
   const assignee = s.users.find(u => u.roleId === "SALES_CS" && u.active)?.name
@@ -211,7 +218,7 @@ export function submitAgentLead(
     id: uid("LD"),
     name,
     phone,
-    packageId: pkg.id,
+    packageId: targetPkgId,
     source: "Agen",
     sales: assignee,
     stage: "Lead Baru" as const,

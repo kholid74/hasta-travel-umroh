@@ -5,7 +5,7 @@ import { Check, ChevronDown, ChevronRight, Copy, GitFork, Plus, ShieldCheck } fr
 import { useDemo } from "./Store";
 import { Badge, DataTable, Empty, Fields, Modal, PageHeader, Panel, Person, Progress, Stat, Tabs } from "./ui";
 import { rupiah, rupiahSingkat } from "@/lib/format";
-import { dateLabel, uid } from "@/lib/admin/model";
+import { dateLabel, uid, agentPilgrims } from "@/lib/admin/model";
 import type { Agent } from "@/content/admin/types";
 import {
   allDescendantsOf,
@@ -18,6 +18,7 @@ import {
   lockCareerPeriod,
   moveAgent,
 } from "@/content/admin/career";
+import { evaluateRewardPrograms } from "@/lib/admin/commissions";
 import { DEMO_TODAY } from "@/content/admin/seed";
 
 export default function AgentManagement({ id }: { id?: string }) {
@@ -53,7 +54,7 @@ export default function AgentManagement({ id }: { id?: string }) {
     const upline = agent.parentId ? state.agents.find(a => a.id === agent.parentId) : undefined;
     const directDownlines = downlinesOf(state, agent.id);
     const allDesc = allDescendantsOf(state, agent.id);
-    const pilgrims = state.jamaah.filter(j => j.agentId === agent.id);
+    const pilgrims = agentPilgrims(state, agent.id);
     const bookings = agentBookings(agent.id);
     const progress = computeCareerProgress(state, agent.id, "2026-Q4");
     const snapshots = (state.careerSnapshots ?? []).filter(s => s.agentId === agent.id);
@@ -65,14 +66,18 @@ export default function AgentManagement({ id }: { id?: string }) {
           title={agent.name}
           description={`${agent.id} · ${agent.code} · ${agent.level} · ${agent.city}`}
           actions={
-            can("agen:write") ? (
+            (can("agen:write") || can("agent.hierarchy")) ? (
               <div style={{ display: "flex", gap: 8 }}>
-                <button className="admin-button" onClick={() => setEditModalAgentId(agent.id)}>
-                  Edit data mitra
-                </button>
-                <button className="admin-button primary" onClick={() => setMoveModalAgentId(agent.id)}>
-                  <GitFork size={14} /> Pindahkan upline
-                </button>
+                {can("agen:write") && (
+                  <button className="admin-button" onClick={() => setEditModalAgentId(agent.id)}>
+                    Edit data mitra
+                  </button>
+                )}
+                {can("agent.hierarchy") && (
+                  <button className="admin-button primary" onClick={() => setMoveModalAgentId(agent.id)}>
+                    <GitFork size={14} /> Pindahkan upline
+                  </button>
+                )}
               </div>
             ) : undefined
           }
@@ -333,10 +338,11 @@ export default function AgentManagement({ id }: { id?: string }) {
       transact(
         s => {
           lockCareerPeriod(s, periodId, actor.id);
+          evaluateRewardPrograms(s);
         },
         `Evaluasi karier periode ${periodId} berhasil dikunci`,
         "Karier",
-        "demo.reset", // accessible to Superadmin or Owner
+        "agent.period_lock",
       );
       setLockNotice(`Periode ${periodId} berhasil dikunci. Snapshot kinerja disimpan secara permanen.`);
     } catch (err: unknown) {
@@ -447,7 +453,7 @@ export default function AgentManagement({ id }: { id?: string }) {
                     <Link className="text-button" href={`/admin/agen/${a.id}`}>
                       Detail →
                     </Link>
-                    {can("agen:write") && (
+                    {can("agent.hierarchy") && (
                       <button className="text-button" onClick={() => setMoveModalAgentId(a.id)}>
                         Pindah
                       </button>
@@ -470,7 +476,7 @@ export default function AgentManagement({ id }: { id?: string }) {
                   agent={root}
                   depth={1}
                   onMove={id => setMoveModalAgentId(id)}
-                  canWrite={can("agen:write")}
+                  canWrite={can("agent.hierarchy")}
                 />
               ))}
             </div>
@@ -579,13 +585,15 @@ export default function AgentManagement({ id }: { id?: string }) {
                 <div>
                   {isQ4Locked ? (
                     <Badge>TERKUNCI</Badge>
-                  ) : (
+                  ) : can("agent.period_lock") ? (
                     <button
                       className="admin-button primary"
                       onClick={() => handleLockPeriod("2026-Q4")}
                     >
                       <ShieldCheck size={14} /> Kunci Periode 2026-Q4 (Simulasi)
                     </button>
+                  ) : (
+                    <span className="muted" style={{ fontSize: 12 }}>Dikunci oleh Owner / Finance / Superadmin</span>
                   )}
                 </div>
               </div>
@@ -880,7 +888,7 @@ function MoveModal({ agentId, onClose }: { agentId: string; onClose: () => void 
               },
               `Posisi hierarki ${agent.name} dipindahkan`,
               "Agen",
-              "agen:write",
+              "agent.hierarchy",
             )
           ) {
             onClose();

@@ -5,7 +5,16 @@ import { logout } from "@/app/admin/actions";
 import { roles, type UserRole } from "@/content/admin/roles";
 import { useDemo } from "@/components/admin/Store";
 import { Fields } from "@/components/admin/ui";
-import { AgentHome, AgentJamaah, AgentKarier, AgentLeads, AgentTim } from "./AgentPortal";
+import {
+  AgentHome,
+  AgentJamaah,
+  AgentKarier,
+  AgentKomisi,
+  AgentLeads,
+  AgentPaketCatalog,
+  AgentPromosi,
+  AgentTim,
+} from "./AgentPortal";
 import {
   PilgrimDokumen,
   PilgrimHome,
@@ -25,11 +34,9 @@ import {
   TourLeaderRombongan,
 } from "./TourLeaderPortal";
 
-/** Planned portal features deferred to Wave 3 (M3.3 Agent commissions & payouts). */
+/** Optional future-section registry (currently all planned Wave 1–3 portal modules are live). */
 const upcoming: Record<UserRole, Record<string, { title: string; text: string; milestone: string }>> = {
-  AGENT: {
-    komisi: { title: "Komisi & payout", text: "Riwayat komisi per booking, persetujuan, dan bukti payout simulasi.", milestone: "M3.3" },
-  },
+  AGENT: {},
   TOUR_LEADER: {},
   PILGRIM: {},
   SUPERADMIN: {}, OWNER: {}, SALES_CS: {}, FINANCE: {}, OPERATIONS: {},
@@ -60,8 +67,11 @@ function More() {
         <section className="portal-card">
           <h2>Menu mitra lainnya</h2>
           <div style={{ display: "grid", gap: 8, justifyItems: "start" }}>
+            <Link className="text-button" href="/portal/agen/paket">Katalog paket & link referral →</Link>
+            <Link className="text-button" href="/portal/agen/promosi">Materi promosi & brosur PDF →</Link>
             <Link className="text-button" href="/portal/agen/leads">Pengajuan prospek & konversi →</Link>
-            <Link className="text-button" href="/portal/agen/komisi">Status komisi & pencairan →</Link>
+            <Link className="text-button" href="/portal/agen/karier">Jenjang karier & kualifikasi →</Link>
+            <Link className="text-button" href="/portal/agen/payout">Riwayat pencairan &amp; slip pencairan →</Link>
           </div>
         </section>
       )}
@@ -113,9 +123,12 @@ export function PortalScreen({ section }: { section: string }) {
   if (access.role === "AGENT") {
     if (section === "jamaah") return <AgentJamaah />;
     if (section === "tim") return <AgentTim />;
+    if (section === "komisi") return <AgentKomisi />;
+    if (section === "payout") return <AgentKomisi initialTab="pencairan" />;
     if (section === "karier") return <AgentKarier />;
     if (section === "leads") return <AgentLeads />;
-    if (section === "komisi") return <ComingSoon {...upcoming.AGENT.komisi} />;
+    if (section === "paket") return <AgentPaketCatalog />;
+    if (section === "promosi") return <AgentPromosi />;
     return <AgentHome />;
   }
   if (access.role === "TOUR_LEADER") {

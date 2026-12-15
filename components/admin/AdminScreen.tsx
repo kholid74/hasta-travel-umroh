@@ -28,11 +28,19 @@ const SalesDashboard = dynamic(() => import("./RoleDashboards").then(m => m.Sale
 const FinanceDashboard = dynamic(() => import("./RoleDashboards").then(m => m.FinanceDashboard));
 const OperationsDashboard = dynamic(() => import("./RoleDashboards").then(m => m.OperationsDashboard));
 
-/** Read-only roles see a clear notice; mutations are also refused centrally by the store. */
+/** Read-only roles see a clear notice; Owner sees contextual partial-authority guidance on komisi/agen. */
 export function AdminScreen({ module, id }: { module: string; id?: string }) {
-  const { access } = useDemo();
+  const { access, can } = useDemo();
   const readOnly = module !== "dashboard" && !canWriteModule(access.role, module);
-  return <>{readOnly && <p className="admin-notice readonly-notice" role="note"><Eye size={14} aria-hidden="true" /> Mode lihat saja untuk akses demo {roles[access.role].label}: Anda tetap dapat mencari, memfilter, membuka detail, dan mengekspor data. Perubahan pada modul ini dilakukan oleh peran lain.</p>}<ModuleScreen module={module} id={id} /></>;
+  let notice: string | null = null;
+  if (readOnly && module === "komisi" && (can("commission.policy") || can("commission.approve"))) {
+    notice = `Kewenangan ${roles[access.role].label} pada modul Komisi: mengatur kebijakan komisi, menyetujui pengajuan pencairan & penghargaan, serta mencatat penyesuaian manual. Penyiapan daftar pencairan & pencatatan pembayaran dilakukan oleh tim Finance.`;
+  } else if (readOnly && module === "agen" && (can("agent.hierarchy") || can("agent.period_lock"))) {
+    notice = `Kewenangan ${roles[access.role].label} pada modul Agen: memantau struktur jaringan mitra serta mengunci evaluasi karier kuartal. Perubahan profil mitra dikelola oleh Superadmin.`;
+  } else if (readOnly) {
+    notice = `Mode lihat saja untuk akses demo ${roles[access.role].label}: Anda tetap dapat mencari, memfilter, membuka detail, dan mengekspor data. Perubahan pada modul ini dilakukan oleh peran lain.`;
+  }
+  return <>{notice && <p className="admin-notice readonly-notice" role="note"><Eye size={14} aria-hidden="true" /> {notice}</p>}<ModuleScreen module={module} id={id} /></>;
 }
 function ModuleScreen({ module, id }: { module: string; id?: string }) {
   const { access } = useDemo();

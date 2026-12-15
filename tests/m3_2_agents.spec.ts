@@ -202,12 +202,12 @@ test("agent portal at mobile viewport: referral card, PII masking, team and care
   await expect(page.locator("strong", { hasText: "HASTA-AH01" }).first()).toBeVisible();
   await expect(page.getByText("Progres Karier Kuartal Ini")).toBeVisible();
 
-  // Bottom navigation has 5 tabs
+  // Bottom navigation has 5 tabs (Beranda, Jamaah, Tim, Komisi, Lainnya)
   const bottomNav = page.getByRole("navigation", { name: "Navigasi bawah" });
   await expect(bottomNav.getByRole("link", { name: "Beranda" })).toBeVisible();
   await expect(bottomNav.getByRole("link", { name: "Jamaah" })).toBeVisible();
   await expect(bottomNav.getByRole("link", { name: "Tim" })).toBeVisible();
-  await expect(bottomNav.getByRole("link", { name: "Karier" })).toBeVisible();
+  await expect(bottomNav.getByRole("link", { name: "Komisi" })).toBeVisible();
   await expect(bottomNav.getByRole("link", { name: "Lainnya" })).toBeVisible();
 
   // Jamaah tab: PII masking
@@ -218,19 +218,21 @@ test("agent portal at mobile viewport: referral card, PII masking, team and care
   // Phone numbers must be masked, e.g. 0800-****-0101
   await expect(page.getByText(/\d{4}-\*{4}-\d{4}/).first()).toBeVisible();
 
-  // Tim tab: team structure
+  // Tim tab: team structure + contextual Karier navigation
   await bottomNav.getByRole("link", { name: "Tim" }).click();
   await expect(page).toHaveURL(/\/portal\/agen\/tim$/);
   await expect(page.getByRole("heading", { level: 1, name: "Jaringan Tim" })).toBeVisible();
   await expect(page.getByText("Mitra Binaan Langsung")).toBeVisible();
 
-  // Karier tab: levels & qualification
-  await bottomNav.getByRole("link", { name: "Karier" }).click();
+  // Karier route reachable via Tim contextual link
+  await page.getByRole("link", { name: /Buka jenjang karier/ }).click();
   await expect(page).toHaveURL(/\/portal\/agen\/karier$/);
   await expect(page.getByRole("heading", { level: 1, name: "Jenjang Karier" })).toBeVisible();
   await expect(page.getByText("Tingkatan Level Hasta Travel")).toBeVisible();
 
-  // Komisi route: honest M3.3 upcoming notice
-  await page.goto("/portal/agen/komisi");
-  await expect(page.getByText("Segera hadir · M3.3")).toBeVisible();
+  // Komisi tab: complete M3.3 screen (no M3.3 placeholder)
+  await bottomNav.getByRole("link", { name: "Komisi" }).click();
+  await expect(page).toHaveURL(/\/portal\/agen\/komisi$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Komisi & Pencairan" })).toBeVisible();
+  await expect(page.getByText(/Segera hadir|M3\.3/)).toHaveCount(0);
 });
