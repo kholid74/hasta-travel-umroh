@@ -85,7 +85,7 @@ test("mobile menu: every destination, active route, Escape and focus return, gat
   await button.click();
   await expect(dialog).toContainText("bukan login sungguhan");
   await dialog.getByRole("link", { name: "Coba workspace demo" }).click();
-  await expect(page.getByRole("heading", { name: "Pilih Akses Demo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Masuk ke Hasta" })).toBeVisible();
 });
 
 test("desktop and tablet navigation keep branding; desktop marks the active page", async ({ page }) => {
