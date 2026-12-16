@@ -84,7 +84,7 @@ test("mobile menu: every destination, active route, Escape and focus return, gat
   await expect(dialog).toBeHidden();
   await button.click();
   await expect(dialog).toContainText("bukan login sungguhan");
-  await dialog.getByRole("link", { name: "Coba workspace demo" }).click();
+  await dialog.getByRole("link", { name: "Workspace Demo", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Masuk ke Hasta" })).toBeVisible();
 });
 
@@ -95,7 +95,7 @@ test("desktop and tablet navigation keep branding; desktop marks the active page
   await expect(nav).toBeVisible();
   await expect(nav.getByRole("link", { name: "Paket Umrah" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeHidden();
-  await expect(page.getByRole("link", { name: "Workspace demo", exact: true })).toHaveAttribute("href", "/admin/login");
+  await expect(page.locator("header").getByRole("link", { name: "Workspace Demo", exact: true })).toHaveAttribute("href", "/admin/login");
   await page.setViewportSize({ width: 768, height: 1024 });
   await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
   await expect(page.locator('header a[data-wa-source="header"]')).toBeVisible();

@@ -408,3 +408,71 @@ test("Owner Executive Insights, cross-role Tour Leader sync, Guide 1:1 parity & 
   // Verify zero unused navigation groups in navigation config
   expect(navigation.flatMap(g => g.items).length).toBe(37);
 });
+
+test("FC-01: global quick-add removed across all 5 office roles while contextual authorized module actions remain", async ({ page }) => {
+  for (const role of ["SUPERADMIN", "OWNER", "SALES_CS", "FINANCE", "OPERATIONS"] as const) {
+    await enterAs(page, role);
+    await expect(page.locator(".quick-wrap")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Tambah", exact: true })).toHaveCount(0);
+  }
+
+  // Supplier / Vendor & Broadcast have no irrelevant create dropdowns
+  await enterAs(page, "FINANCE");
+  await page.goto("/admin/vendor");
+  await expect(page.locator(".quick-wrap")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Tambah", exact: true })).toHaveCount(0);
+  await page.goto("/admin/pengeluaran");
+  await expect(page.getByRole("button", { name: "Tambah pengeluaran" })).toBeVisible();
+
+  await enterAs(page, "OPERATIONS");
+  await page.goto("/admin/broadcast");
+  await expect(page.locator(".quick-wrap")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Broadcast & pengumuman" })).toBeVisible();
+  await page.goto("/admin/keberangkatan");
+  await expect(page.getByRole("button", { name: "Buat keberangkatan" })).toBeVisible();
+
+  await enterAs(page, "SALES_CS");
+  await page.goto("/admin/crm");
+  await expect(page.getByRole("button", { name: "Tambah lead" })).toBeVisible();
+  await page.goto("/admin/jamaah");
+  await expect(page.getByRole("button", { name: "Tambah jamaah" })).toBeVisible();
+
+  // Read-only OWNER keeps zero mutation buttons on Vendor / CRM
+  await enterAs(page, "OWNER");
+  await page.goto("/admin/crm");
+  await expect(page.locator(".quick-wrap")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Tambah lead" })).toHaveCount(0);
+});
+
+test("FC-02: public homepage Workspace Showcase section, compact footer link, and /admin/login entry", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+
+  const section = page.locator('[data-area="workspace-section"]');
+  await expect(section).toBeVisible();
+  await expect(section).toContainText(/UNTUK PENGELOLA TRAVEL/i);
+  await expect(section.getByRole("heading", { name: "Sistem Manajemen Travel Umrah & Haji" })).toBeVisible();
+  await expect(section).toContainText("Eksplorasi sistem pengelolaan jamaah, keuangan, keberangkatan, dan agen.");
+  for (const item of ["Dashboard manajemen", "Operasional keberangkatan", "Agen & komisi", "Portal jamaah & tim"]) {
+    await expect(section).toContainText(item);
+  }
+  await expect(section).toContainText("8 peran pengguna · Data simulasi · Tanpa registrasi");
+  await expect(section).toContainText("Dikembangkan oleh Kalsara Digital Studio.");
+
+  const cta = section.getByRole("link", { name: /Jelajahi Workspace Demo/ });
+  await expect(cta).toHaveAttribute("href", "/admin/login");
+  await expect(section.locator("iframe")).toHaveCount(0);
+  await expect(section.locator("img[data-showcase-asset]")).toHaveCount(2);
+
+  // Footer stays restrained (compact text link instead of redundant promo card)
+  const footerDemo = page.locator('footer [data-area="demo-showcase"]');
+  await expect(footerDemo.getByRole("link", { name: "Workspace Demo", exact: true })).toHaveAttribute("href", "/admin/login");
+  await expect(footerDemo.getByRole("heading")).toHaveCount(0);
+
+  // Mobile 390px layout order & zero horizontal overflow
+  await page.setViewportSize({ width: 390, height: 844 });
+  await assertNoHorizontalOverflow(page);
+  await cta.click();
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await expect(page.getByRole("heading", { name: "Masuk ke Hasta" })).toBeVisible();
+});

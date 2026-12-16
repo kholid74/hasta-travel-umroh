@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { LayoutDashboard, Menu, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { company } from "@/content/company";
 import { WA_DEMO_NOTE, audienceOf, consultContextForPath, linkWa } from "@/lib/whatsapp";
@@ -25,8 +25,8 @@ const isActive = (pathname: string, href: string) => pathname === href || pathna
 export function DesktopNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Navigasi utama" className="hidden flex-1 lg:block lg:border-l lg:border-hairline lg:pl-10">
-      <ul className="flex items-center gap-5 whitespace-nowrap text-sm">
+    <nav aria-label="Navigasi utama" className="hidden flex-1 lg:block lg:border-l lg:border-hairline lg:pl-4 xl:pl-8">
+      <ul className="flex items-center gap-3 whitespace-nowrap text-[13.5px] xl:gap-5 xl:text-sm">
         {PUBLIC_NAV.map((n) => {
           const active = isActive(pathname, n.href);
           return (
@@ -59,7 +59,7 @@ export function HeaderConsultButton() {
       data-wa-source="header"
       data-wa-audience={audienceOf(context)}
       title={WA_DEMO_NOTE}
-      className="hidden min-h-11 items-center gap-2 rounded-card bg-primary px-4 text-sm font-semibold text-onprimary transition-colors hover:bg-primary-hover md:inline-flex"
+      className="hidden min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-card bg-primary px-3 text-[13.5px] font-semibold text-onprimary transition-colors hover:bg-primary-hover md:inline-flex xl:px-4 xl:text-sm"
     >
       <WhatsAppIcon />
       Konsultasi via WhatsApp
@@ -168,12 +168,12 @@ export function MobileMenu() {
             <Link
               href="/admin/login"
               onClick={() => setOpen(false)}
-              className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"
+              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-card border border-primary/55 bg-transparent px-4 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/10"
             >
-              Coba workspace demo
-              <ArrowUpRight aria-hidden className="size-4" strokeWidth={2} />
+              <LayoutDashboard aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
+              Workspace Demo
             </Link>
-            <p className="text-xs text-muted">Pilih peran tanpa akun. Akses demo, bukan login sungguhan.</p>
+            <p className="mt-2 text-xs text-muted">Pilih peran tanpa akun. Akses demo, bukan login sungguhan.</p>
           </div>
         </div>
       </dialog>

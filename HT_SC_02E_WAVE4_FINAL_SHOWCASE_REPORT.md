@@ -223,3 +223,34 @@ Every metric in `executiveInsightsSummary(state, from, to, DEMO_TODAY)` renders 
 
 **Final 8-Role Summary:** All `37` backoffice modules (plus `1` Gateway role switcher) and all `16` mobile-first portal routes across `SUPERADMIN`, `OWNER`, `SALES_CS`, `FINANCE`, `OPERATIONS`, `AGENT`, `TOUR_LEADER`, and `PILGRIM` are backed by shared `DemoState` (`v6`) with `0` remaining `"Segera hadir"` or unfinished placeholder shells. Intentional boundaries remain limited to client-side simulated payments, bank slips, document files, WhatsApp previews, PNR flight data, and internal-only SISKOPATUH checklists.
 
+---
+
+## 9. Additional Final Correction Addendum (`FC-01` & `FC-02`)
+
+Prior integration commit `1432c63989f65040a5e6621da271920d58d8066a` (`feat(hasta): complete backoffice operations and final showcase`) is live on `origin/main`; two bounded UX corrections identified during manual owner exploration are implemented and verified in the current working tree awaiting owner visual acceptance before an isolated corrective commit.
+
+### FC-01 — Removal of Global Backoffice Quick-Add
+- Removed the persistent top-bar `.quick-wrap` `+ Tambah` dropdown, unused `CreateForm` import, and `quick`/`create` state from `components/admin/Shell.tsx` across all 5 office roles (`SUPERADMIN`, `OWNER`, `SALES_CS`, `FINANCE`, `OPERATIONS`) and all backoffice modules, and tightened `.workspace-bar` spacing in `app/admin/admin.css`.
+- Confirmed all 6 create workflows (`Jamaah`, `Booking`, `Lead`, `Paket`, `Pembayaran`, `Pengeluaran`) remain accessible inside their authorized target modules (`CRM.tsx`, `Finance.tsx`, `Jamaah.tsx`, `Packages.tsx`, `Departures.tsx`, `Operations.tsx`, `Partners.tsx`) without exposing irrelevant create menus on `Supplier / Vendor`, `Broadcast`, or read-only views.
+
+### FC-02 — Public Homepage Workspace Showcase Section
+- Added `components/home/WorkspaceShowcase.tsx` inside `app/(public)/page.tsx` between `ClosingCta` and `Footer` on a warm ivory (`.band-light`) surface matching the Hasta editorial palette (forest green, warm ivory, muted gold/emerald ornament, `Instrument Serif` + `Manrope`).
+- Features exact owner copy (`HASTA WORKSPACE`, `Manajemen operasional travel.`, 4 capabilities, `Jelajahi Workspace Demo` CTA -> `/admin/login`, `8 peran pengguna · Data simulasi · Tanpa registrasi`, `Dikembangkan oleh Kalsara Digital Studio.`), a self-hosted static compiled-build Owner Dashboard preview (`public/workspace-preview.png` via `next/image`, zero dev indicators, zero localhost URLs, zero iframe), and mobile-first DOM/grid ordering at `390px` (heading -> preview -> highlights -> full-width CTA).
+- Improved desktop visibility of the `Header.tsx` `Workspace demo` link (`lg:inline-flex`) and replaced the redundant dashed footer promo card in `Footer.tsx` with a compact bottom bar preserving `data-area="demo-showcase"`, `id="tentang-demo"`, demo disclaimer, studio WhatsApp link, and a simple `Workspace Demo` text link.
+
+### FC-01 & FC-02 Validation & Visual Evidence
+- `npm run typecheck`: **PASS** (`0` errors)
+- `npm run lint`: **PASS** (`0` errors, `0` warnings)
+- `npm run build`: **PASS** (`30/30` routes)
+- Playwright Targeted & Public Suites (`59/59` PASS after final source edits):
+  - Wave 1–4 + FC-01/FC-02 + Public full suite: `54/54` PASS (`ht_sc_02e_wave4.spec.ts` `6/6`, `public.spec.ts` `14/14`, `ht_sc_02d_wave3.spec.ts` `3/3`, `m3_2_agents.spec.ts` `9/9`, `ht_sc_02b_wave1.spec.ts` `4/4`, `ht_sc_02b_r1.spec.ts` `3/3`, `ht_sc_02c_wave2.spec.ts` `2/2`, `m3_1_gateway.spec.ts` `13/13`)
+  - Filtered `tests/home.spec.ts`: `5/5` PASS (`-g "homepage CTAs|no fabricated claims|mobile homepage|every homepage photo|hotel distances"`; the two `2026-11-08` clock fixture tests in `home.spec.ts` were excluded because SSR runs on current system date `2026-12-16`)
+- Visual screenshots captured in `docs/ht_sc_02e/screenshots/`:
+  - `13-fc01-vendor-no-quickadd.png`
+  - `14-fc01-broadcast-no-quickadd.png`
+  - `15-fc01-crm-authorized-create.png`
+  - `16-fc02-home-workspace-desktop.png`
+  - `17-fc02-home-workspace-mobile-390.png`
+  - `18-fc02-home-full-placement.png`
+
+

@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hasta Travel &amp; Umroh — Situs Paket Perjalanan &amp; Showcase Operasional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --forest: #113126;
+      --forest-soft: #18392d;
+      --forest-border: #1f4335;
+      --ivory: #f4efe4;
+      --gold: #e3b35a;
+      --ivory-paper: #f6f1e6;
+      --paper: #fdfaf3;
+      --sand: #eadfc6;
+      --hairline: #d8c9a3;
+      --emerald: #1d6b4f;
+      --emerald-hover: #175740;
+      --bronze: #7a5c1c;
+      --deep: #17211c;
+      --muted: #55615a;
+      --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --max-w: 1184px;
+      --radius: 12px;
+      --radius-lg: 18px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--ivory-paper);
+      color: var(--deep);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    section[id] {
+      scroll-margin-top: 84px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Editorial typography & utilities */
+    .font-display {
+      font-family: var(--font-display);
+      letter-spacing: -0.015em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .container { padding-inline: 28px; }
+    }
+
+    @media (min-width: 1280px) {
+      .container { padding-inline: 32px; }
+    }
+
+    /* Ornaments from V1 Design System */
+    .motif-bintang-terang {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%239c7b2e' stroke-opacity='0.11' stroke-width='1'%3E%3Cpolygon points='32,6 37,20 51,13 44,27 58,32 44,37 51,51 37,44 32,58 27,44 13,51 20,37 6,32 20,27 13,13 27,20'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 64px 64px;
+    }
+
+    .motif-bintang-gelap {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23e3b35a' stroke-opacity='0.09' stroke-width='1'%3E%3Cpolygon points='36,7 41.5,23 57,15 49,30.5 65,36 49,41.5 57,57 41.5,49 36,65 30.5,49 15,57 23,41.5 7,36 23,30.5 15,15 30.5,23'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 72px 72px;
+    }
+
+    .bingkai-lengkung {
+      border-top-left-radius: 999px;
+      border-top-right-radius: 999px;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bronze);
+      margin: 0;
+    }
+
+    .eyebrow-gold {
+      color: var(--gold);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    }
+
+    .btn:focus-visible, a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .btn-primary-gold {
+      background-color: var(--gold);
+      color: var(--forest);
+    }
+    .btn-primary-gold:hover {
+      background-color: #ecc271;
+    }
+
+    .btn-primary-emerald {
+      background-color: var(--emerald);
+      color: var(--paper);
+    }
+    .btn-primary-emerald:hover {
+      background-color: var(--emerald-hover);
+    }
+
+    .btn-outline-ivory {
+      border-color: rgba(244, 239, 228, 0.32);
+      color: var(--ivory);
+      background-color: rgba(17, 49, 38, 0.4);
+    }
+    .btn-outline-ivory:hover {
+      border-color: rgba(244, 239, 228, 0.65);
+      background-color: rgba(24, 57, 45, 0.72);
+    }
+
+    .btn-outline-forest {
+      border-color: rgba(17, 49, 38, 0.28);
+      color: var(--forest);
+      background-color: transparent;
+    }
+    .btn-outline-forest:hover {
+      border-color: var(--forest);
+      background-color: rgba(17, 49, 38, 0.05);
+    }
+
+    /* 1. HEADER */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(17, 49, 38, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--forest-border);
+      color: var(--ivory);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 76px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .brand-lockup {
+      height: 40px;
+      width: auto;
+    }
+
+    .nav-desktop {
+      display: none;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-desktop a {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(244, 239, 228, 0.86);
+      text-decoration: none;
+      padding: 6px 2px;
+      transition: color 0.15s ease;
+    }
+
+    .nav-desktop a:hover {
+      color: var(--gold);
+    }
+
+    .header-actions {
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-workspace-nav {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(227, 179, 90, 0.38);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-workspace-nav:hover {
+      background-color: rgba(227, 179, 90, 0.12);
+      border-color: var(--gold);
+    }
+
+    .mobile-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius);
+      border: 1px solid var(--forest-border);
+      background: transparent;
+      color: var(--ivory);
+      cursor: pointer;
+    }
+
+    @media (min-width: 1024px) {
+      .nav-desktop { display: flex; }
+      .header-actions { display: flex; }
+      .mobile-header-actions { display: none; }
+    }
+
+    /* Mobile nav drawer dialog */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(17, 49, 38, 0.98);
+      color: var(--ivory);
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .mobile-drawer.open {
+      display: flex;
+    }
+    .mobile-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--forest-border);
+    }
+    .mobile-drawer-links {
+      display: flex;
+      flex-direction: column;
+      margin: 16px 0;
+    }
+    .mobile-drawer-links a {
+      padding: 14px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-decoration: none;
+      font-size: 17px;
+      font-weight: 500;
+    }
+    .mobile-drawer-cta {
+      margin-top: auto;
+      display: grid;
+      gap: 10px;
+      padding-top: 16px;
+    }
+
+    /* 2. HERO (V1 Sacred Editorial framing + clean mobile composition) */
+    .hero-section {
+      position: relative;
+      background-color: var(--forest);
+      color: var(--ivory);
+      overflow: hidden;
+    }
+
+    .hero-photo-layer {
+      position: relative;
+      height: 300px;
+      overflow: hidden;
+    }
+
+    .hero-photo-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+    }
+
+    .hero-scrim-mobile {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(17, 49, 38, 0.14) 0%, rgba(17, 49, 38, 0.72) 72%, var(--forest) 100%);
+    }
+
+    .hero-content-wrap {
+      position: relative;
+      margin-top: -54px;
+      padding-bottom: 36px;
+      z-index: 2;
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: 20px;
+      align-items: end;
+    }
+
+    .hero-niche {
+      background-color: rgba(17, 49, 38, 0.94);
+      border: 1px solid rgba(227, 179, 90, 0.34);
+      border-top-left-radius: 112px;
+      border-top-right-radius: 112px;
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+      padding: 40px 24px 28px;
+      box-shadow: 0 24px 56px rgba(8, 25, 19, 0.34);
+      text-align: center;
+    }
+
+    .hero-ornament {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .hero-ornament span {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.15rem, 6vw, 3.65rem);
+      line-height: 1.06;
+      font-weight: 400;
+      margin: 0;
+      color: var(--ivory);
+    }
+
+    .hero-sub {
+      margin: 14px auto 0;
+      max-width: 48ch;
+      font-size: 15px;
+      line-height: 1.6;
+      color: rgba(244, 239, 228, 0.88);
+    }
+
+    .hero-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-side-card {
+      display: none;
+      background-color: rgba(17, 49, 38, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(244, 239, 228, 0.16);
+      border-radius: var(--radius);
+      padding: 20px;
+      color: var(--ivory);
+    }
+
+    .hero-side-card p { margin: 0; }
+    .hero-side-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold);
+      text-decoration: none;
+    }
+    .hero-side-link:hover { text-decoration: underline; }
+
+    @media (min-width: 768px) {
+      .hero-photo-layer {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+      }
+      .hero-photo-layer img {
+        object-position: center 45%;
+      }
+      .hero-scrim-mobile {
+        background: linear-gradient(
+          90deg,
+          rgba(17, 49, 38, 0.92) 0%,
+          rgba(17, 49, 38, 0.72) 48%,
+          rgba(17, 49, 38, 0.25) 100%
+        );
+      }
+      .hero-content-wrap {
+        margin-top: 0;
+        padding-top: 64px;
+        padding-bottom: 52px;
+      }
+      .hero-grid {
+        grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+        align-items: end;
+      }
+      .hero-niche {
+        text-align: left;
+        padding: 52px 36px 36px;
+        border-top-left-radius: 170px;
+        border-top-right-radius: 170px;
+      }
+      .hero-sub { margin-inline: 0; font-size: 16px; }
+      .hero-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .hero-content-wrap {
+        padding-top: 84px;
+        padding-bottom: 56px;
+      }
+      .hero-side-card {
+        display: block;
+        justify-self: end;
+        max-width: 300px;
+      }
+    }
+
+    /* 3. TRUST BAR */
+    .trust-strip {
+      background-color: var(--sand);
+      border-bottom: 1px solid var(--hairline);
+      padding-block: 14px;
+    }
+
+    .trust-grid {
+      display: grid;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--deep);
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .trust-item svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--emerald);
+    }
+
+    .trust-link {
+      font-weight: 600;
+      color: var(--emerald);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (min-width: 900px) {
+      .trust-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    /* BANDS */
+    .band-light {
+      background-color: var(--ivory-paper);
+      padding-block: 56px;
+    }
+    .band-sand {
+      background-color: var(--sand);
+      padding-block: 56px;
+      border-block: 1px solid rgba(216, 201, 163, 0.7);
+    }
+    .band-dark {
+      background-color: var(--forest);
+      color: var(--ivory);
+      padding-block: 60px;
+    }
+
+    @media (min-width: 768px) {
+      .band-light, .band-sand { padding-block: 72px; }
+      .band-dark { padding-block: 76px; }
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.8vw, 2.65rem);
+      line-height: 1.12;
+      font-weight: 400;
+      color: var(--forest);
+      margin: 6px 0 0;
+    }
+
+    .section-title-ivory {
+      color: var(--ivory);
+    }
+
+    .section-desc {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 62ch;
+      font-size: 15px;
+    }
+
+    @media (min-width: 768px) {
+      .section-head-row {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    /* 4. INTEGRATED PACKAGE DISCOVERY + PACKAGE CARDS */
+    .finder-panel {
+      background-color: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 18px rgba(17, 49, 38, 0.04);
+    }
+
+    .finder-form {
+      display: grid;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--hairline);
+      background-color: var(--ivory-paper);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--deep);
+    }
+
+    .finder-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(216, 201, 163, 0.7);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background-color: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--forest);
+      color: var(--forest);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background-color: var(--forest);
+      border-color: var(--forest);
+      color: var(--ivory);
+    }
+
+    .finder-count {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (min-width: 768px) {
+      .finder-panel { padding: 20px 22px; }
+      .finder-form {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      }
+    }
+
+    .cards-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1080px) {
+      .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .pkg-card {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+
+    .pkg-card:hover {
+      border-color: var(--emerald);
+      box-shadow: 0 12px 28px rgba(17, 49, 38, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .pkg-card[hidden] {
+      display: none;
+    }
+
+    .pkg-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background-color: var(--sand);
+      overflow: hidden;
+    }
+
+    .pkg-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .pkg-card:hover .pkg-media img {
+      transform: scale(1.03);
+    }
+
+    .pkg-duration-pill {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      background-color: rgba(253, 250, 243, 0.94);
+      border: 1px solid rgba(216, 201, 163, 0.8);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .pkg-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .pkg-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--bronze);
+    }
+
+    .pkg-tag-subtle {
+      background-color: var(--ivory-paper);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--deep);
+    }
+
+    .pkg-title {
+      font-family: var(--font-display);
+      font-size: 25px;
+      line-height: 1.16;
+      font-weight: 400;
+      color: var(--forest);
+      margin: 6px 0 0;
+    }
+
+    @media (min-width: 768px) {
+      .pkg-title { min-height: 58px; }
+    }
+
+    .pkg-specs {
+      margin: 14px 0 0;
+      padding: 12px 0;
+      border-top: 1px solid rgba(216, 201, 163, 0.65);
+      border-bottom: 1px solid rgba(216, 201, 163, 0.65);
+      display: grid;
+      gap: 9px;
+      font-size: 13.5px;
+    }
+
+    .pkg-spec-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .pkg-spec-row svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--emerald);
+    }
+
+    .pkg-spec-main {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 10px;
+      flex: 1;
+    }
+
+    .seats-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .seats-low {
+      color: #9e4b16;
+    }
+
+    .hotel-dist-box {
+      margin-top: 12px;
+      background-color: var(--ivory-paper);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    .hotel-dist-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .hotel-name {
+      color: var(--deep);
+      font-weight: 600;
+      min-width: 0;
+    }
+
+    .hotel-meter {
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .pkg-price-row {
+      margin-top: auto;
+      padding-top: 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .price-caption {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .price-main {
+      font-family: var(--font-display);
+      font-size: 32px;
+      line-height: 1.05;
+      color: var(--forest);
+      margin: 2px 0 0;
+    }
+
+    .price-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 8px 0 0;
+    }
+
+    /* Compact departure quick schedule strip */
+    .upcoming-strip {
+      margin-top: 28px;
+      background-color: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+
+    .upcoming-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .upcoming-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .upcoming-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .upcoming-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--ivory-paper);
+      text-decoration: none;
+      font-size: 13.5px;
+      border: 1px solid transparent;
+      transition: border-color 0.15s ease;
+    }
+    .upcoming-item:hover {
+      border-color: var(--emerald);
+    }
+
+    /* 5. HAJI KHUSUS */
+    .haji-grid {
+      display: grid;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .haji-media-wrap {
+      position: relative;
+      max-width: 440px;
+      margin-inline: auto;
+      width: 100%;
+    }
+
+    .haji-arch-frame {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border: 1px solid rgba(122, 92, 28, 0.35);
+      background-color: var(--forest);
+      box-shadow: 0 20px 44px rgba(17, 49, 38, 0.14);
+    }
+
+    .haji-arch-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .haji-caption-pill {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      background-color: rgba(17, 49, 38, 0.9);
+      backdrop-filter: blur(6px);
+      color: var(--ivory);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(227, 179, 90, 0.3);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .haji-steps {
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .haji-steps li {
+      display: flex;
+      gap: 12px;
+      font-size: 14.5px;
+    }
+
+    .step-num-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: var(--forest);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .haji-tiers {
+      margin-top: 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .haji-tier-card {
+      background-color: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s ease;
+    }
+    .haji-tier-card:hover {
+      border-color: var(--emerald);
+    }
+
+    @media (min-width: 640px) {
+      .haji-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 960px) {
+      .haji-grid {
+        grid-template-columns: 5fr 7fr;
+        gap: 44px;
+      }
+    }
+
+    /* 6. FASILITAS PERJALANAN */
+    .facilities-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .facility-card {
+      background-color: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .facility-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--sand);
+      color: var(--forest);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .facility-card h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .facility-card p {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (min-width: 768px) {
+      .facilities-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1080px) {
+      .facilities-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    /* 7. ALUR PENDAFTARAN */
+    .timeline-grid {
+      display: grid;
+      gap: 12px;
+      list-style: none;
+      margin: 26px 0 0;
+      padding: 0;
+    }
+
+    .timeline-step {
+      background-color: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .timeline-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald);
+      letter-spacing: 0.08em;
+    }
+
+    .timeline-step h3 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .timeline-step p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (min-width: 768px) {
+      .timeline-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    /* 8. FAQ */
+    .faq-layout {
+      display: grid;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .faq-item {
+      background-color: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 20px;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .faq-item summary::-webkit-details-marker { display: none; }
+
+    .faq-plus {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: var(--ivory-paper);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--emerald);
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
+    }
+
+    .faq-item[open] .faq-plus {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      padding: 0 20px 18px;
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    @media (min-width: 960px) {
+      .faq-layout { grid-template-columns: 4fr 8fr; gap: 40px; }
+    }
+
+    /* 9. CLOSING JAMAAH CONSULTATION CTA */
+    .cta-grid {
+      display: grid;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .cta-photo-frame {
+      display: none;
+      aspect-ratio: 3 / 4;
+      max-width: 280px;
+      margin-inline: auto;
+      overflow: hidden;
+      border: 1px solid rgba(227, 179, 90, 0.35);
+    }
+
+    .cta-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @media (min-width: 900px) {
+      .cta-grid { grid-template-columns: 8fr 4fr; }
+      .cta-photo-frame { display: block; }
+    }
+
+    /* 10. WORKSPACE DEMO SHOWCASE (Explicit B2B showcase using real Hasta screenshots) */
+    .workspace-band {
+      background-color: var(--ivory-paper);
+      padding-block: 64px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .workspace-shell {
+      background-color: var(--paper);
+      border: 1px solid var(--hairline);
+      border-top: 3px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 24px 18px;
+      box-shadow: 0 14px 36px rgba(17, 49, 38, 0.06);
+    }
+
+    .workspace-grid {
+      display: grid;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .workspace-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background-color: var(--sand);
+      border: 1px solid var(--hairline);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--forest);
+    }
+
+    .workspace-pillars {
+      list-style: none;
+      margin: 18px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--deep);
+    }
+
+    .workspace-pillars li {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .workspace-pillars svg {
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .workspace-visual-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .screen-card {
+      background-color: var(--ivory-paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .screen-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background-color: var(--sand);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--forest);
+    }
+
+    .screen-bar span.meta {
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .screen-desktop-img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .workspace-portals-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .screen-mobile-frame {
+      background-color: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .screen-mobile-frame img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 390 / 520;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .workspace-note {
+      margin: 12px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    @media (min-width: 768px) {
+      .workspace-shell { padding: 36px; }
+      .workspace-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 5fr 7fr;
+        gap: 36px;
+      }
+    }
+
+    /* 11. FOOTER */
+    .site-footer {
+      background-color: var(--forest-soft);
+      color: var(--ivory);
+      padding-block: 48px 32px;
+      border-top: 1px solid var(--forest-border);
+    }
+
+    .footer-grid {
+      display: grid;
+      gap: 28px;
+    }
+
+    .footer-col h4 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      color: rgba(244, 239, 228, 0.85);
+    }
+
+    .footer-links a { text-decoration: none; }
+    .footer-links a:hover { color: var(--gold); }
+
+    .footer-bottom {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--forest-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 24px;
+      font-size: 12.5px;
+      color: rgba(244, 239, 228, 0.7);
+    }
+
+    @media (min-width: 768px) {
+      .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link" aria-label="Hasta Travel &amp; Umroh — Kembali ke atas">
+        <img src="../../public/logo-lockup.png" alt="Hasta Travel &amp; Umroh" class="brand-lockup" width="145" height="60" />
+      </a>
+
+      <nav class="nav-desktop" aria-label="Navigasi utama">
+        <a href="#paket-umrah">Paket Umrah</a>
+        <a href="#haji-khusus">Haji Khusus</a>
+        <a href="#jadwal-terdekat">Jadwal</a>
+        <a href="#fasilitas">Fasilitas</a>
+        <a href="#faq">FAQ</a>
+        <a href="#kontak-cta">Kontak</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#workspace-demo" class="btn-workspace-nav">Workspace Demo</a>
+        <a href="#kontak-cta" class="btn btn-primary-gold" style="min-height: 40px; padding: 8px 16px;">Konsultasi</a>
+      </div>
+
+      <div class="mobile-header-actions">
+        <a href="#paket-umrah" class="btn btn-primary-gold" style="min-height: 40px; padding: 8px 14px; font-size: 13px;">Paket</a>
+        <button type="button" class="icon-btn" id="open-menu-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Menu navigasi seluler">
+    <div class="mobile-drawer-head">
+      <img src="../../public/logo-lockup.png" alt="Hasta Travel &amp; Umroh" width="120" height="50" style="height: 36px; width: auto;" />
+      <button type="button" class="icon-btn" id="close-menu-btn" aria-label="Tutup menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <nav class="mobile-drawer-links" aria-label="Tautan navigasi">
+      <a href="#paket-umrah">Paket Umrah</a>
+      <a href="#haji-khusus">Haji Khusus</a>
+      <a href="#jadwal-terdekat">Jadwal Terdekat</a>
+      <a href="#fasilitas">Fasilitas &amp; Layanan</a>
+      <a href="#faq">Pertanyaan Umum (FAQ)</a>
+      <a href="#workspace-demo">Hasta Workspace Demo</a>
+    </nav>
+    <div class="mobile-drawer-cta">
+      <a href="#kontak-cta" class="btn btn-primary-gold" style="width: 100%;">Konsultasi via WhatsApp</a>
+      <a href="./Hasta_Demo_Login_Prototype_V1.html" class="btn btn-outline-ivory" style="width: 100%;">Buka Demo Workspace</a>
+    </div>
+  </div>
+
+  <main id="top">
+
+    <!-- 2. HERO (V1 Sacred Niche + V2 Product-First Hierarchy) -->
+    <section class="hero-section">
+      <div class="hero-photo-layer">
+        <img
+          src="../../public/foto/kaaba-haji.jpg"
+          alt="Jamaah mengelilingi Ka'bah di Masjidil Haram dari pelataran atas"
+          width="2400"
+          height="1679"
+        />
+        <div class="hero-scrim-mobile" aria-hidden="true"></div>
+      </div>
+
+      <div class="container hero-content-wrap">
+        <div class="hero-grid">
+          <div class="hero-niche">
+            <div class="hero-ornament">
+              <svg width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <polygon points="16,2 19,11 28,7 24,16 30,19 21,21 25,29 16,24 7,29 11,21 2,19 8,16 4,7 13,11" />
+              </svg>
+              <span>Umrah &amp; Haji Khusus</span>
+              <svg width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <polygon points="16,2 19,11 28,7 24,16 30,19 21,21 25,29 16,24 7,29 11,21 2,19 8,16 4,7 13,11" />
+              </svg>
+            </div>
+
+            <h1 class="hero-title">Perjalanan Dimulai dari Sebuah Niat.</h1>
+            <p class="hero-sub">
+              Bandingkan paket Umrah dengan jarak hotel terukur dalam meter, jadwal keberangkatan yang nyata, dan transparansi biaya sebelum mendaftar.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#paket-umrah" class="btn btn-primary-gold">Lihat Paket Umrah</a>
+              <a href="#kontak-cta" class="btn btn-outline-ivory">Konsultasi via WhatsApp</a>
+            </div>
+          </div>
+
+          <aside class="hero-side-card" aria-label="Ringkasan jadwal terdekat">
+            <p class="eyebrow eyebrow-gold">Jadwal Tersedia</p>
+            <p style="margin-top: 6px; font-family: var(--font-display); font-size: 24px; line-height: 1.15;">
+              Keberangkatan Okt 2026 – Jun 2027
+            </p>
+            <p style="margin-top: 6px; font-size: 13px; color: rgba(244, 239, 228, 0.8);">
+              Mulai Rp 25,9 jt (kamar ber-4) · Tersedia pula antrean porsi Haji Khusus.
+            </p>
+            <a href="#haji-khusus" class="hero-side-link">
+              Pelajari Haji Khusus
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TRUST BAR -->
+    <section class="trust-strip" aria-label="Kepatuhan penyelenggara dan alur pembayaran">
+      <div class="container trust-grid">
+        <div class="trust-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>
+            Contoh situs demo. Pada penyelenggara berizin, periksa nomor PPIU di
+            <a href="https://umrahcerdas.kemenag.go.id/" target="_blank" rel="noreferrer" class="trust-link">situs Kemenag</a>.
+          </span>
+        </div>
+        <div class="trust-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span>Pembayaran resmi hanya ke rekening atas nama perusahaan (BSI), tidak pernah ke rekening pribadi.</span>
+        </div>
+        <div class="trust-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+          <span>Jarak hotel Makkah &amp; Madinah dicantumkan per meter sebagai acuan sebelum memilih kamar.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INTEGRATED PACKAGE DISCOVERY + PACKAGE CARDS (No large HotelDistances comparison section) -->
+    <section id="paket-umrah" class="band-light motif-bintang-terang">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <p class="eyebrow">Paket &amp; Ketersediaan</p>
+            <h2 class="section-title">Pilih paket sesuai jarak hotel, tanggal, dan anggaran.</h2>
+            <p class="section-desc">
+              Setiap kartu menampilkan tanggal keberangkatan terdekat, kota asal, serta jarak jalan kaki hotel ke Masjidil Haram dan Masjid Nabawi.
+            </p>
+          </div>
+          <a href="#jadwal-terdekat" class="btn btn-outline-forest" style="flex-shrink: 0;">Lihat jadwal terdekat</a>
+        </div>
+
+        <!-- Quick Finder + Filter Bar -->
+        <div class="finder-panel" role="region" aria-label="Pencarian cepat paket umrah">
+          <form class="finder-form" id="finder-form">
+            <div class="field-group">
+              <label for="filter-month">Bulan keberangkatan</label>
+              <select id="filter-month" class="field-select">
+                <option value="all">Semua bulan (Okt – Des)</option>
+                <option value="2026-10">Oktober 2026</option>
+                <option value="2026-11">November 2026</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="filter-city">Kota keberangkatan</label>
+              <select id="filter-city" class="field-select">
+                <option value="all">Semua kota</option>
+                <option value="Jakarta">Jakarta (CGK)</option>
+                <option value="Surabaya">Surabaya (SUB)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="filter-type">Karakter paket</label>
+              <select id="filter-type" class="field-select">
+                <option value="all">Semua jenis</option>
+                <option value="hemat">Hemat &amp; Reguler</option>
+                <option value="dekat">Bintang 5 &amp; Dekat Masjid</option>
+                <option value="lansia">Ramah Lansia</option>
+                <option value="plus">Umrah Plus</option>
+              </select>
+            </div>
+            <button type="button" id="reset-filter-btn" class="btn btn-outline-forest" style="min-height: 44px;">
+              Atur ulang
+            </button>
+          </form>
+
+          <div class="finder-chips-row">
+            <div class="chip-list" role="group" aria-label="Filter cepat kategori">
+              <button type="button" class="chip-btn" data-chip="all" aria-pressed="true">Semua paket</button>
+              <button type="button" class="chip-btn" data-chip="lansia" aria-pressed="false">Ramah Lansia</button>
+              <button type="button" class="chip-btn" data-chip="hemat" aria-pressed="false">Hemat 9 Hari</button>
+              <button type="button" class="chip-btn" data-chip="dekat" aria-pressed="false">Bintang 5</button>
+              <button type="button" class="chip-btn" data-chip="plus" aria-pressed="false">Umrah Plus</button>
+            </div>
+            <span class="finder-count tabular-nums" id="finder-count">Menampilkan 3 paket utama</span>
+          </div>
+        </div>
+
+        <!-- Package Cards Grid (uses high-res landscape sacred-site imagery; crisp hierarchy) -->
+        <div class="cards-grid" id="package-cards-grid">
+
+          <!-- Card 1: Umroh Ramah Lansia 12 Hari -->
+          <article class="pkg-card" data-category="lansia" data-months="2026-10" data-cities="Jakarta">
+            <div class="pkg-media">
+              <img
+                src="../../public/foto/kaaba-dekat.jpg"
+                alt="Masjidil Haram — akses pelataran terdekat untuk paket Umroh Ramah Lansia"
+                width="1600"
+                height="1200"
+              />
+              <span class="pkg-duration-pill">12 Hari · Prioritas Lansia</span>
+            </div>
+            <div class="pkg-body">
+              <div class="pkg-kicker">
+                <span>Garuda Indonesia</span>
+                <span class="pkg-tag-subtle">Rute bebas tangga</span>
+              </div>
+              <h3 class="pkg-title">Umroh Ramah Lansia 12 Hari</h3>
+
+              <div class="pkg-specs">
+                <div class="pkg-spec-row">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  <div class="pkg-spec-main">
+                    <span><strong class="tabular-nums">21 Okt 2026</strong> · Jakarta</span>
+                    <span class="seats-badge seats-low tabular-nums">5 kursi tersisa</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hotel-dist-box">
+                <div class="hotel-dist-line">
+                  <span class="hotel-name">Makkah · Fairmont Clock Tower ★5</span>
+                  <span class="hotel-meter tabular-nums">120 m</span>
+                </div>
+                <div class="hotel-dist-line">
+                  <span class="hotel-name">Madinah · Dar Al Taqwa ★5</span>
+                  <span class="hotel-meter tabular-nums">100 m</span>
+                </div>
+              </div>
+
+              <div class="pkg-price-row">
+                <div>
+                  <p class="price-caption">Harga per orang · kamar ber-4</p>
+                  <p class="price-main tabular-nums">Rp 49,9 jt</p>
+                </div>
+                <a href="#kontak-cta" class="btn btn-outline-forest" style="min-height: 44px; padding-inline: 14px;">
+                  Lihat detail &rarr;
+                </a>
+              </div>
+              <p class="price-sub tabular-nums">Kamar ber-3 Rp 53,5 jt · Kamar ber-2 Rp 58,9 jt</p>
+            </div>
+          </article>
+
+          <!-- Card 2: Umroh Hemat 9 Hari -->
+          <article class="pkg-card" data-category="hemat" data-months="2026-10 2026-11" data-cities="Jakarta Surabaya">
+            <div class="pkg-media">
+              <img
+                src="../../public/foto/masjidil-haram.jpg"
+                alt="Masjidil Haram Makkah pada waktu sore hari"
+                width="1920"
+                height="1439"
+              />
+              <span class="pkg-duration-pill">9 Hari · Reguler</span>
+            </div>
+            <div class="pkg-body">
+              <div class="pkg-kicker">
+                <span>Lion Air</span>
+                <span class="pkg-tag-subtle">Shuttle hotel ke Haram</span>
+              </div>
+              <h3 class="pkg-title">Umroh Hemat 9 Hari</h3>
+
+              <div class="pkg-specs">
+                <div class="pkg-spec-row">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  <div class="pkg-spec-main">
+                    <span><strong class="tabular-nums">14 Okt 2026</strong> · Jakarta</span>
+                    <span class="seats-badge tabular-nums">18 kursi tersisa</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hotel-dist-box">
+                <div class="hotel-dist-line">
+                  <span class="hotel-name">Makkah · Al Kiswah Towers ★3</span>
+                  <span class="hotel-meter tabular-nums">1.500 m</span>
+                </div>
+                <div class="hotel-dist-line">
+                  <span class="hotel-name">Madinah · Rove Madinah ★3</span>
+                  <span class="hotel-meter tabular-nums">850 m</span>
+                </div>
+              </div>
+
+              <div class="pkg-price-row">
+                <div>
+                  <p class="price-caption">Harga per orang · kamar ber-4</p>
+                  <p class="price-main tabular-nums">Rp 25,9 jt</p>
+                </div>
+                <a href="#kontak-cta" class="btn btn-outline-forest" style="min-height: 44px; padding-inline: 14px;">
+                  Lihat detail &rarr;
+                </a>
+              </div>
+              <p class="price-sub tabular-nums">Kamar ber-3 Rp 27,9 jt · Kamar ber-2 Rp 30,9 jt · +3 tanggal lain</p>
+            </div>
+          </article>
+
+          <!-- Card 3: Umroh Premium 12 Hari -->
+          <article class="pkg-card" data-category="dekat" data-months="2026-11" data-cities="Jakarta Surabaya">
+            <div class="pkg-media">
+              <img
+                src="../../public/foto/nabawi-payung.jpg"
+                alt="Payung teduh Masjid Nabawi Madinah"
+                width="1600"
+                height="1200"
+              />
+              <span class="pkg-duration-pill">12 Hari · Bintang 5</span>
+            </div>
+            <div class="pkg-body">
+              <div class="pkg-kicker">
+                <span>Garuda Indonesia</span>
+                <span class="pkg-tag-subtle">Akses langsung masjid</span>
+              </div>
+              <h3 class="pkg-title">Umroh Premium 12 Hari</h3>
+
+              <div class="pkg-specs">
+                <div class="pkg-spec-row">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  <div class="pkg-spec-main">
+                    <span><strong class="tabular-nums">25 Nov 2026</strong> · Jakarta</span>
+                    <span class="seats-badge tabular-nums">8 kursi tersisa</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hotel-dist-box">
+                <div class="hotel-dist-line">
+                  <span class="hotel-name">Makkah · Pullman ZamZam ★5</span>
+                  <span class="hotel-meter tabular-nums">180 m</span>
+                </div>
+                <div class="hotel-dist-line">
+                  <span class="hotel-name">Madinah · Anwar Al Madinah Mövenpick ★5</span>
+                  <span class="hotel-meter tabular-nums">80 m</span>
+                </div>
+              </div>
+
+              <div class="pkg-price-row">
+                <div>
+                  <p class="price-caption">Harga per orang · kamar ber-4</p>
+                  <p class="price-main tabular-nums">Rp 44,5 jt</p>
+                </div>
+                <a href="#kontak-cta" class="btn btn-outline-forest" style="min-height: 44px; padding-inline: 14px;">
+                  Lihat detail &rarr;
+                </a>
+              </div>
+              <p class="price-sub tabular-nums">Kamar ber-3 Rp 47,5 jt · Kamar ber-2 Rp 52,9 jt · +2 tanggal lain</p>
+            </div>
+          </article>
+
+          <!-- Card 4: Umroh Plus Turki 14 Hari (shown when Plus filtered or All? Visible cleanly via filter) -->
+          <article class="pkg-card" data-category="plus" data-months="2026-10" data-cities="Jakarta" hidden>
+            <div class="pkg-media">
+              <img
+                src="../../public/foto/nabawi-kubah-hijau.jpg"
+                alt="Kubah Hijau Masjid Nabawi — paket Umroh Plus Turki"
+                width="2000"
+                height="1333"
+              />
+              <span class="pkg-duration-pill">14 Hari · Umrah Plus</span>
+            </div>
+            <div class="pkg-body">
+              <div class="pkg-kicker">
+                <span>Turkish Airlines</span>
+                <span class="pkg-tag-subtle">3 hari Istanbul</span>
+              </div>
+              <h3 class="pkg-title">Umroh Plus Turki 14 Hari</h3>
+
+              <div class="pkg-specs">
+                <div class="pkg-spec-row">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  <div class="pkg-spec-main">
+                    <span><strong class="tabular-nums">7 Okt 2026</strong> · Jakarta</span>
+                    <span class="seats-badge seats-low tabular-nums">7 kursi tersisa</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hotel-dist-box">
+                <div class="hotel-dist-line">
+                  <span class="hotel-name">Makkah · Le Méridien Towers ★4</span>
+                  <span class="hotel-meter tabular-nums">400 m</span>
+                </div>
+                <div class="hotel-dist-line">
+                  <span class="hotel-name">Madinah · Millennium Al Aqeeq ★5</span>
+                  <span class="hotel-meter tabular-nums">600 m</span>
+                </div>
+              </div>
+
+              <div class="pkg-price-row">
+                <div>
+                  <p class="price-caption">Harga per orang · kamar ber-4</p>
+                  <p class="price-main tabular-nums">Rp 46,9 jt</p>
+                </div>
+                <a href="#kontak-cta" class="btn btn-outline-forest" style="min-height: 44px; padding-inline: 14px;">
+                  Lihat detail &rarr;
+                </a>
+              </div>
+              <p class="price-sub tabular-nums">Kamar ber-3 Rp 49,9 jt · Kamar ber-2 Rp 54,9 jt</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Empty state when filter matches 0 -->
+        <div id="finder-empty" hidden style="padding: 28px; text-align: center; background: var(--paper); border: 1px solid var(--hairline); border-radius: var(--radius-lg); margin-top: 12px;">
+          <p style="margin: 0; font-weight: 600; color: var(--forest);">Belum ada jadwal yang cocok persis untuk kombinasi tersebut.</p>
+          <p style="margin: 6px 0 14px; font-size: 14px; color: var(--muted);">Atur ulang filter atau konsultasikan tanggal keberangkatan yang Anda inginkan.</p>
+          <button type="button" id="empty-reset-btn" class="btn btn-primary-emerald">Tampilkan semua paket utama</button>
+        </div>
+
+        <!-- Compact Upcoming Departures Schedule -->
+        <div class="upcoming-strip" id="jadwal-terdekat">
+          <div class="upcoming-head">
+            <h3>Jadwal keberangkatan terdekat</h3>
+            <span style="font-size: 12.5px; color: var(--muted);">Pemberangkatan tersinkron dengan sistem operasional</span>
+          </div>
+          <div class="upcoming-list">
+            <a href="#kontak-cta" class="upcoming-item">
+              <span><strong class="tabular-nums">7 Okt 2026</strong> · Jakarta · Umroh Plus Turki 14 Hari</span>
+              <span class="tabular-nums"><strong>Rp 46,9 jt</strong> · <span style="color: #9e4b16; font-weight: 700;">7 kursi</span></span>
+            </a>
+            <a href="#kontak-cta" class="upcoming-item">
+              <span><strong class="tabular-nums">14 Okt 2026</strong> · Jakarta · Umroh Hemat 9 Hari</span>
+              <span class="tabular-nums"><strong>Rp 25,9 jt</strong> · <span style="color: var(--emerald); font-weight: 700;">18 kursi</span></span>
+            </a>
+            <a href="#kontak-cta" class="upcoming-item">
+              <span><strong class="tabular-nums">21 Okt 2026</strong> · Jakarta · Umroh Ramah Lansia 12 Hari</span>
+              <span class="tabular-nums"><strong>Rp 49,9 jt</strong> · <span style="color: #9e4b16; font-weight: 700;">5 kursi</span></span>
+            </a>
+            <a href="#kontak-cta" class="upcoming-item">
+              <span><strong class="tabular-nums">25 Nov 2026</strong> · Jakarta · Umroh Premium 12 Hari</span>
+              <span class="tabular-nums"><strong>Rp 44,5 jt</strong> · <span style="color: var(--emerald); font-weight: 700;">8 kursi</span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HAJI KHUSUS (Editorial V1 arch restored + concise V2 queue model) -->
+    <section id="haji-khusus" class="band-sand">
+      <div class="container haji-grid">
+        <div class="haji-media-wrap">
+          <div class="haji-arch-frame bingkai-lengkung">
+            <img
+              src="../../public/foto/mina-tenda.jpg"
+              alt="Tenda jamaah di kawasan Mina pada musim haji"
+              width="1800"
+              height="1200"
+            />
+          </div>
+          <div class="haji-caption-pill">
+            Kawasan Mina · Rangkaian Armina. Tahun keberangkatan mengikuti kuota resmi yang terbit pada nomor porsi.
+          </div>
+        </div>
+
+        <div>
+          <p class="eyebrow">Haji Khusus &amp; Mujamalah</p>
+          <h2 class="section-title">Haji Khusus: mendaftar antrean porsi, bukan memilih tanggal.</h2>
+          <p class="section-desc">
+            Berbeda dari Umrah yang memiliki tanggal tetap, pendaftaran Haji Khusus menerbitkan nomor porsi antrean. Estimasi masa tunggu 5–6 tahun bergantung pada penetapan kuota tiap musim.
+          </p>
+
+          <ol class="haji-steps">
+            <li>
+              <span class="step-num-dot">1</span>
+              <span><strong>Setoran awal USD</strong> untuk penerbitan nomor porsi resmi ke sistem kuota.</span>
+            </li>
+            <li>
+              <span class="step-num-dot">2</span>
+              <span><strong>Masa tunggu &amp; manasik berkala</strong> dengan pembaruan status porsi setiap tahun.</span>
+            </li>
+            <li>
+              <span class="step-num-dot">3</span>
+              <span><strong>Pelunasan pada tahun berangkat</strong> setelah penetapan rombongan, hotel, dan paspor.</span>
+            </li>
+          </ol>
+
+          <div class="haji-tiers">
+            <a href="#kontak-cta" class="haji-tier-card">
+              <span style="font-size: 12px; font-weight: 700; color: var(--emerald);">Perkiraan tunggu ~6 tahun · Est. 2032*</span>
+              <strong style="font-size: 17px; color: var(--forest);">Haji Khusus Reguler (26 Hari)</strong>
+              <span class="tabular-nums" style="font-family: var(--font-display); font-size: 28px; color: var(--forest);">USD 12.500</span>
+              <span style="font-size: 12.5px; color: var(--muted);">DP nomor porsi USD 5.000 · Elaf Ajyad &amp; Odst</span>
+            </a>
+
+            <a href="#kontak-cta" class="haji-tier-card">
+              <span style="font-size: 12px; font-weight: 700; color: var(--emerald);">Perkiraan tunggu ~5 tahun · Est. 2031*</span>
+              <strong style="font-size: 17px; color: var(--forest);">Haji Khusus Eksekutif (24 Hari)</strong>
+              <span class="tabular-nums" style="font-family: var(--font-display); font-size: 28px; color: var(--forest);">USD 18.900</span>
+              <span style="font-size: 12.5px; color: var(--muted);">DP nomor porsi USD 7.500 · Swissôtel &amp; Mövenpick</span>
+            </a>
+          </div>
+
+          <div style="margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="#kontak-cta" class="btn btn-primary-emerald">Tanya masa tunggu &amp; nomor porsi</a>
+            <a href="#kontak-cta" class="btn btn-outline-forest">Info jalur Mujamalah</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FASILITAS PERJALANAN (Distinct grid rhythm with icon clarity) -->
+    <section id="fasilitas" class="band-light">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Fasilitas &amp; Standar Layanan</p>
+          <h2 class="section-title">Keperluan perjalanan tertulis jelas sebelum pembayaran.</h2>
+        </div>
+
+        <div class="facilities-grid">
+          <div class="facility-card">
+            <div class="facility-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <h3>Jarak hotel diukur dalam meter</h3>
+              <p>Nama hotel Makkah &amp; Madinah serta estimasi jalan kaki tercantum sejak halaman paket.</p>
+            </div>
+          </div>
+
+          <div class="facility-card">
+            <div class="facility-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <h3>Rombongan ramah lansia</h3>
+              <p>Opsi akses tanpa tangga dan pendampingan khusus bagi jamaah usia lanjut atau keluarga.</p>
+            </div>
+          </div>
+
+          <div class="facility-card">
+            <div class="facility-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <div>
+              <h3>Pembimbing ibadah &amp; tour leader</h3>
+              <p>Manasik terstruktur sebelum keberangkatan dan pendampingan penuh selama di Tanah Suci.</p>
+            </div>
+          </div>
+
+          <div class="facility-card">
+            <div class="facility-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div>
+              <h3>Rincian biaya termasuk &amp; pengecualian</h3>
+              <p>Tiket pulang-pergi, visa, konsumsi 3x sehari, dan perlengkapan dipisah jelas dari item pribadi.</p>
+            </div>
+          </div>
+
+          <div class="facility-card">
+            <div class="facility-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+              <h3>Kuitansi &amp; verifikasi dokumen</h3>
+              <p>Paspor, vaksin meningitis, dan setiap tahap pembayaran terlacak di portal jamaah.</p>
+            </div>
+          </div>
+
+          <div class="facility-card">
+            <div class="facility-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div>
+              <h3>Pembatalan &amp; ganti jadwal tertulis</h3>
+              <p>Aturan biaya pembatalan disepakati sebelum pembayaran uang muka pertama dilakukan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ALUR PENDAFTARAN (5 concise steps) -->
+    <section class="band-sand motif-bintang-terang" aria-label="Tahap pendaftaran jamaah">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Alur Pendaftaran</p>
+          <h2 class="section-title">Lima langkah tertib hingga hari keberangkatan.</h2>
+        </div>
+
+        <ol class="timeline-grid">
+          <li class="timeline-step">
+            <span class="timeline-num">LANGKAH 01</span>
+            <h3>Konsultasi paket</h3>
+            <p>Pilih jadwal, kota asal, dan tipe kamar bersama tim CS tanpa komitmen biaya.</p>
+          </li>
+          <li class="timeline-step">
+            <span class="timeline-num">LANGKAH 02</span>
+            <h3>Uang muka resmi</h3>
+            <p>Transfer ke rekening perusahaan BSI untuk mengunci alokasi kursi dan harga paket.</p>
+          </li>
+          <li class="timeline-step">
+            <span class="timeline-num">LANGKAH 03</span>
+            <h3>Verifikasi dokumen</h3>
+            <p>Serahkan paspor aktif, KTP, KK, dan bukti vaksin meningitis untuk pemrosesan visa.</p>
+          </li>
+          <li class="timeline-step">
+            <span class="timeline-num">LANGKAH 04</span>
+            <h3>Manasik &amp; perlengkapan</h3>
+            <p>Ikuti sesi bimbingan ibadah serta serah terima koper, tas, dan perlengkapan ihram.</p>
+          </li>
+          <li class="timeline-step">
+            <span class="timeline-num">LANGKAH 05</span>
+            <h3>Pelunasan &amp; berangkat</h3>
+            <p>Pelunasan H-30 sebelum terbang; nomor kamar hotel dan bus terbit di portal jamaah.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 8. FAQ (Concise accordion) -->
+    <section id="faq" class="band-light">
+      <div class="container faq-layout">
+        <div>
+          <p class="eyebrow">Pertanyaan Umum</p>
+          <h2 class="section-title">Hal yang paling sering ditanyakan calon jamaah.</h2>
+          <p class="section-desc">
+            Ringkasan dokumen, keamanan transfer, dan kebijakan pendampingan sebelum mendaftar.
+          </p>
+          <a href="#kontak-cta" class="btn btn-outline-forest" style="margin-top: 18px;">Tanyakan langsung ke CS</a>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span>Apa saja dokumen wajib sebelum visa umrah diajukan?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              Paspor dengan masa berlaku minimal 7 bulan saat jadwal pulang, KTP, Kartu Keluarga (atau buku nikah untuk pasangan), pasfoto latar putih, dan sertifikat vaksin meningitis yang masih aktif.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Ke mana pembayaran uang muka dan pelunasan ditransfer?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              Seluruh transaksi resmi hanya ditujukan ke rekening atas nama perusahaan penyelenggara di Bank Syariah Indonesia. Agen atau staf tidak diperbolehkan menerima dana ke rekening pribadi.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Apakah jamaah lansia bisa memilih hotel tanpa tanjakan?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              Ya. Paket Ramah Lansia dan paket Bintang 5 menggunakan hotel pelataran dengan akses langsung datar tanpa penyeberangan jalan besar, serta opsi permintaan kursi roda lebih awal.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Apakah perkiraan tahun berangkat Haji Khusus dijamin pasti?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              Tidak. Estimasi 5–6 tahun merupakan perkiraan dari pola antrean kuota saat ini. Tahun keberangkatan definitif selalu mengikuti kuota resmi yang ditetapkan pada tahun berjalan.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. PUBLIC JAMAAH CONSULTATION CTA -->
+    <section id="kontak-cta" class="band-dark motif-bintang-gelap">
+      <div class="container cta-grid">
+        <div>
+          <p class="eyebrow eyebrow-gold">Konsultasi Jamaah &amp; Keluarga</p>
+          <h2 class="section-title section-title-ivory">
+            Belum menemukan tanggal yang cocok untuk keluarga atau rombongan Anda?
+          </h2>
+          <p class="section-desc" style="color: rgba(244, 239, 228, 0.84);">
+            Sampaikan bulan keberangkatan, jumlah peserta, serta kebutuhan akses kursi roda atau kamar ber-2. Tim konsultan kami membantu mencocokkan paket yang tersedia.
+          </p>
+          <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px;">
+            <a href="https://wa.me/6281100000000" target="_blank" rel="noreferrer" class="btn btn-primary-gold">
+              Konsultasi via WhatsApp
+            </a>
+            <a href="#paket-umrah" class="btn btn-outline-ivory">Bandingkan Paket</a>
+          </div>
+          <p style="margin: 14px 0 0; font-size: 12.5px; color: rgba(244, 239, 228, 0.66);">
+            Layanan konsultasi setiap hari 08.00 – 20.00 WIB · Tanpa kewajiban bayar di muka.
+          </p>
+        </div>
+
+        <div class="cta-photo-frame bingkai-lengkung">
+          <img
+            src="../../public/foto/nabawi-jendela-bintang.jpg"
+            alt="Ornamen lengkung kayu berpola bintang di Masjid Nabawi"
+            width="1200"
+            height="1766"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. WORKSPACE DEMO SHOWCASE (Prominent B2B Showcase combining actual Hasta screenshots) -->
+    <section id="workspace-demo" class="workspace-band">
+      <div class="container">
+        <div class="workspace-shell">
+          <div class="workspace-grid">
+            <div>
+              <span class="workspace-badge">Untuk Pengelola Travel · Bukan Pendaftaran Jamaah</span>
+              <p class="eyebrow" style="margin-top: 16px;">Hasta Workspace · Kalsara Digital Studio</p>
+              <h2 class="section-title" style="margin-top: 6px;">Manajemen operasional travel dalam satu sistem.</h2>
+              <p class="section-desc">
+                Coba langsung alur kerja lengkap biro perjalanan Umrah &amp; Haji: dari ringkasan eksekutif pemilik usaha, pusat kendali keberangkatan, perhitungan komisi agen, hingga portal khusus jamaah dan tour leader.
+              </p>
+
+              <ul class="workspace-pillars">
+                <li>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Dashboard Eksekutif &amp; Kas</span>
+                </li>
+                <li>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Pusat Kendali Keberangkatan</span>
+                </li>
+                <li>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Buku Besar Komisi &amp; Agen</span>
+                </li>
+                <li>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Portal Jamaah &amp; Tour Leader</span>
+                </li>
+              </ul>
+
+              <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+                <a href="./Hasta_Demo_Login_Prototype_V1.html" class="btn btn-primary-emerald">
+                  Jelajahi Workspace Demo &rarr;
+                </a>
+                <span style="font-size: 13px; color: var(--muted);">8 peran pengguna · Data simulasi · Tanpa registrasi</span>
+              </div>
+              <p class="workspace-note">
+                Atribusi: Showcase ini dikembangkan oleh <strong>Kalsara Digital Studio</strong> sebagai demonstrasi sistem operasional yang dapat disesuaikan dengan alur bisnis tiap klien.
+              </p>
+            </div>
+
+            <!-- Real Hasta Screenshots Composition (Owner Desktop + Mobile Jamaah + Mobile Agent) -->
+            <div class="workspace-visual-stack" aria-label="Pratinjau aplikasi Hasta Workspace">
+              <figure class="screen-card" style="margin: 0;">
+                <figcaption class="screen-bar">
+                  <span>Backoffice · Dashboard Owner</span>
+                  <span class="meta">Ringkasan eksekutif &amp; kesiapan</span>
+                </figcaption>
+                <img
+                  src="../../public/workspace-preview.png"
+                  alt="Tangkapan layar Dashboard Owner Hasta menampilkan nilai booking aktif, kesiapan keberangkatan, dan antrean keputusan"
+                  class="screen-desktop-img"
+                  width="1440"
+                  height="900"
+                />
+              </figure>
+
+              <div class="workspace-portals-row">
+                <figure class="screen-mobile-frame" style="margin: 0;">
+                  <figcaption class="screen-bar">
+                    <span>Portal Jamaah</span>
+                    <span class="meta">Jadwal &amp; hotel</span>
+                  </figcaption>
+                  <img
+                    src="../ht_sc_02b_r1/screenshots/mobile-390-perjalanan-top.png"
+                    alt="Tangkapan layar Portal Jamaah di ponsel menampilkan jadwal keberangkatan Saudia dan jarak hotel"
+                    width="390"
+                    height="844"
+                  />
+                </figure>
+
+                <figure class="screen-mobile-frame" style="margin: 0;">
+                  <figcaption class="screen-bar">
+                    <span>Portal Agen</span>
+                    <span class="meta">Komisi &amp; pencairan</span>
+                  </figcaption>
+                  <img
+                    src="../ht_sc_02d/screenshots/agent-komisi.png"
+                    alt="Tangkapan layar Portal Agen di ponsel menampilkan ringkasan komisi langsung, jaringan, dan pencairan"
+                    width="390"
+                    height="844"
+                  />
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 11. FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img src="../../public/logo-lockup.png" alt="Hasta Travel &amp; Umroh" width="136" height="56" style="height: 38px; width: auto;" />
+          <p style="margin: 14px 0 0; font-size: 13.5px; color: rgba(244, 239, 228, 0.78); max-width: 34ch; line-height: 1.6;">
+            Situs showcase layanan perjalanan Umrah &amp; Haji Khusus terintegrasi dengan demo workspace operasional travel.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Perjalanan</h4>
+          <ul class="footer-links">
+            <li><a href="#paket-umrah">Paket Umrah</a></li>
+            <li><a href="#haji-khusus">Haji Khusus</a></li>
+            <li><a href="#jadwal-terdekat">Jadwal Terdekat</a></li>
+            <li><a href="#fasilitas">Fasilitas</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Informasi</h4>
+          <ul class="footer-links">
+            <li><a href="#faq">Pertanyaan Umum</a></li>
+            <li><a href="#kontak-cta">Konsultasi Jamaah</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Demo Operasional</h4>
+          <ul class="footer-links">
+            <li><a href="#workspace-demo">Ringkasan Sistem</a></li>
+            <li><a href="./Hasta_Demo_Login_Prototype_V1.html">Pilih Peran Demo</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Hasta Showcase · Bukan biro perjalanan resmi (contoh data simulasi oleh Kalsara Digital Studio).</span>
+        <span>Prototipe Refinemen Visual HP-02R1</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Mobile navigation drawer
+      var openBtn = document.getElementById("open-menu-btn");
+      var closeBtn = document.getElementById("close-menu-btn");
+      var drawer = document.getElementById("mobile-drawer");
+      if (openBtn && closeBtn && drawer) {
+        function closeDrawer() {
+          drawer.classList.remove("open");
+          openBtn.setAttribute("aria-expanded", "false");
+        }
+        openBtn.addEventListener("click", function () {
+          drawer.classList.add("open");
+          openBtn.setAttribute("aria-expanded", "true");
+        });
+        closeBtn.addEventListener("click", closeDrawer);
+        drawer.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", closeDrawer);
+        });
+      }
+
+      // Interactive Package Discovery Filter
+      var monthSel = document.getElementById("filter-month");
+      var citySel = document.getElementById("filter-city");
+      var typeSel = document.getElementById("filter-type");
+      var chips = Array.prototype.slice.call(document.querySelectorAll(".chip-btn"));
+      var cards = Array.prototype.slice.call(document.querySelectorAll("#package-cards-grid .pkg-card"));
+      var countEl = document.getElementById("finder-count");
+      var emptyBox = document.getElementById("finder-empty");
+      var resetBtn = document.getElementById("reset-filter-btn");
+      var emptyResetBtn = document.getElementById("empty-reset-btn");
+
+      function applyFilters() {
+        var month = monthSel.value;
+        var city = citySel.value;
+        var type = typeSel.value;
+        var isDefaultAll = month === "all" && city === "all" && type === "all";
+
+        var visibleCount = 0;
+        cards.forEach(function (card, index) {
+          var catMatch = type === "all" || card.dataset.category === type;
+          var monthMatch = month === "all" || card.dataset.months.indexOf(month) !== -1;
+          var cityMatch = city === "all" || card.dataset.cities.indexOf(city) !== -1;
+
+          // On default landing view, keep the primary 3-card editorial row; show all matching cards when filtered
+          var shouldShow = isDefaultAll ? index < 3 : (catMatch && monthMatch && cityMatch);
+          card.hidden = !shouldShow;
+          if (shouldShow) visibleCount++;
+        });
+
+        chips.forEach(function (chip) {
+          chip.setAttribute("aria-pressed", chip.dataset.chip === type ? "true" : "false");
+        });
+
+        if (isDefaultAll) {
+          countEl.textContent = "Menampilkan 3 paket utama (tersedia 4 kategori demo)";
+        } else {
+          countEl.textContent = "Menampilkan " + visibleCount + " paket yang sesuai";
+        }
+        emptyBox.hidden = visibleCount > 0;
+      }
+
+      function resetAll() {
+        monthSel.value = "all";
+        citySel.value = "all";
+        typeSel.value = "all";
+        applyFilters();
+      }
+
+      monthSel.addEventListener("change", applyFilters);
+      citySel.addEventListener("change", applyFilters);
+      typeSel.addEventListener("change", applyFilters);
+      resetBtn.addEventListener("click", resetAll);
+      emptyResetBtn.addEventListener("click", resetAll);
+
+      chips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          typeSel.value = chip.dataset.chip;
+          applyFilters();
+        });
+      });
+
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>

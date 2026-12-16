@@ -1,46 +1,45 @@
-import { BookOpen, FileText, MessageCircle, Plane, Wallet } from "lucide-react";
-import { PASSPORT_MIN_MONTHS } from "@/content/requirements";
-import { Ornamen } from "./Motif";
+import { CheckCircle2, FileText, Search, UserPlus } from "lucide-react";
 
-/** Registration sequence. Terms are demo examples and say so. One short line per step. */
 const LANGKAH = [
-  { ikon: MessageCircle, judul: "Konsultasi", isi: "Ceritakan siapa yang berangkat dan kebutuhannya." },
-  { ikon: Wallet, judul: "Uang muka", isi: "Contoh: Rp 5 juta, hanya ke rekening perusahaan." },
-  { ikon: FileText, judul: "Dokumen", isi: `Paspor berlaku ≥ ${PASSPORT_MIN_MONTHS} bulan, foto, vaksin.` },
-  { ikon: BookOpen, judul: "Manasik", isi: "Latihan tata cara Umrah dan pembagian perlengkapan." },
-  { ikon: Plane, judul: "Pelunasan & berangkat", isi: "Contoh: lunas 40 hari sebelum keberangkatan." },
-];
+  { ikon: Search, label: "Pilih paket" },
+  { ikon: UserPlus, label: "Daftar" },
+  { ikon: FileText, label: "Pembayaran & dokumen" },
+  { ikon: CheckCircle2, label: "Manasik & berangkat" },
+] as const;
 
-/**
- * Five-step timeline (PUBLIC-02A-R): vertical with a connector on mobile, horizontal on desktop.
- * The connector is drawn behind the icon discs, so it never runs under text.
- */
+/** Four concise registration steps (2x2 on mobile, 4 columns on desktop; HP-02R3 / HP-03). */
 export function JourneySteps() {
   return (
-    <section aria-labelledby="alur-judul" className="mx-auto w-full max-w-[1200px] px-4 pt-16 sm:px-6 sm:pt-28">
-      <div className="max-w-[40rem]">
-        <Ornamen className="text-gold-ink" />
-        <h2 id="alur-judul" className="mt-4 text-3xl sm:text-[2.75rem] sm:leading-[1.08]">Dari konsultasi sampai berangkat</h2>
-        <p className="mt-4 text-muted">Contoh alur pendaftaran Umrah. Ketentuan sebenarnya dijelaskan tertulis sebelum Anda membayar.</p>
-      </div>
+    <section
+      id="cara-mendaftar"
+      aria-labelledby="alur-judul"
+      className="band-sand border-y border-hairline/70 py-12 sm:py-16"
+    >
+      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className="mb-5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-ink">Alur Pendaftaran</p>
+          <h2 id="alur-judul" className="mt-1 text-3xl text-forest sm:text-[2.5rem] sm:leading-[1.1]">
+            Cara Mendaftar Umrah
+          </h2>
+        </div>
 
-      <ol className="relative mt-12 grid gap-0 lg:grid-cols-5 lg:gap-6">
-        {/* Connector: vertical on mobile (left of the discs), horizontal on desktop (through their centres). */}
-        <span aria-hidden className="absolute bottom-6 left-6 top-6 w-px bg-champagne lg:bottom-auto lg:left-[10%] lg:right-[10%] lg:top-6 lg:h-px lg:w-auto" />
-        {LANGKAH.map(({ ikon: Ikon, judul, isi }, i) => (
-          <li key={judul} className="relative grid grid-cols-[3rem_1fr] gap-x-4 pb-5 last:pb-0 lg:grid-cols-1 lg:justify-items-center lg:pb-0 lg:text-center">
-            <span className="relative grid size-12 place-content-center rounded-full border border-champagne bg-paper text-emerald">
-              <Ikon aria-hidden className="size-5" strokeWidth={1.6} />
-            </span>
-            <div className="pt-1 lg:pt-4">
-              <p className="font-semibold">
-                <span className="text-gold-ink tabular-nums">{i + 1}.</span> {judul}
-              </p>
-              <p className="mt-1 max-w-[16rem] text-sm text-muted">{isi}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+        <ol className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3.5">
+          {LANGKAH.map(({ ikon: Ikon, label }, i) => (
+            <li
+              key={label}
+              className="flex flex-col gap-2.5 rounded-card border border-champagne bg-paper p-4 sm:p-5"
+            >
+              <div className="flex items-center justify-between text-emerald">
+                <span className="text-xs font-bold tracking-[0.08em] tabular-nums">
+                  0{i + 1}
+                </span>
+                <Ikon aria-hidden className="size-[18px]" strokeWidth={1.9} />
+              </div>
+              <h3 className="font-sans text-[15px] font-bold leading-snug text-forest">{label}</h3>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
