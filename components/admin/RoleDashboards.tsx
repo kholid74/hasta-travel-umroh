@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, CircleCheck, Clock3, Contact, FileWarning, PackageCheck, Plane, Receipt, Scale, Users, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, CircleCheck, Clock3, Contact, FileWarning, PackageCheck, Plane, Receipt, Scale, TrendingUp, Users, Wallet } from "lucide-react";
 import { leadStages } from "@/content/admin/types";
 import { DEMO_TODAY } from "@/content/admin/seed";
 import { roles } from "@/content/admin/roles";
@@ -63,12 +63,13 @@ export function OwnerDashboard() {
         <div className="alert-list">
           <QueueLink href="/admin/pembayaran" icon={Clock3} title={`${pending.length} pembayaran menunggu verifikasi`} sub="Diverifikasi oleh Finance" />
           <QueueLink href="/admin/hpp" icon={Scale} title={`${drafts} costing HPP belum final`} sub="Finalisasi oleh Owner atau Superadmin" />
-          <QueueLink href={openIncidents[0] ? `/admin/keberangkatan/${openIncidents[0].departureId}` : "/admin/keberangkatan"} icon={FileWarning} title={`${openIncidents.length} insiden lapangan aktif`} sub={`${highIncidents.length} prioritas tinggi · ${attendanceAbsent} eksepsi presensi · ${unassignedTlDeps.length} belum ada Tour Leader`} />
+          <QueueLink href="/admin/insiden" icon={FileWarning} title={`${openIncidents.length} insiden lapangan aktif`} sub={`${highIncidents.length} prioritas tinggi · ${attendanceAbsent} eksepsi presensi · ${unassignedTlDeps.length} belum ada Tour Leader`} />
           <QueueLink href="/admin/komisi" icon={Users} title={`${draftPayouts.length} payout menunggu persetujuan Owner`} sub={`${eligibleRewards.length} reward menunggu persetujuan · total ${rupiahSingkat(draftPayouts.reduce((s, p) => s + p.net, 0))}`} />
+          <QueueLink href="/admin/eksekutif" icon={TrendingUp} title="Analisis Eksekutif & Audit Kepatuhan" sub="Pantau kinerja penjualan, komisi buku besar, dan kesiapan dokumen" />
         </div>
       </Panel>
     </div>
-    <Panel title="Estimasi laba per costing terakhir" subtitle="Dari HPP & Kalkulasi Paket — estimasi skenario, bukan laporan akuntansi" action={<Link href="/admin/hpp" className="text-button">Buka HPP →</Link>}>
+    <Panel title="Estimasi laba per costing terakhir" subtitle="Dari HPP & Kalkulasi Paket — estimasi skenario, bukan laporan akuntansi" action={<div className="admin-actions"><Link href="/admin/eksekutif" className="text-button">Analisis Eksekutif →</Link><Link href="/admin/hpp" className="text-button">Buka HPP →</Link></div>}>
       <div className="table-scroll"><table><thead><tr><th>Paket / keberangkatan</th><th>Status</th><th>Estimasi laba</th><th>Margin</th></tr></thead><tbody>{costings.map(({ t, c, profit, margin }) => <tr key={c.id}><td><Link className="text-button" href={`/admin/hpp/${t.id}`}>{t.name}</Link><small>{t.id}</small></td><td><Badge>{c.status === "Final" ? `Final · rev ${c.revision}` : `Draft · rev ${c.revision}`}</Badge></td><td>{profit === null ? "Belum lengkap" : costingMoney(profit)}</td><td>{costingPercent(margin)}</td></tr>)}</tbody></table></div>
     </Panel>
   </>;
@@ -184,7 +185,9 @@ export function OperationsDashboard() {
       <Panel title="Antrean kerja" subtitle="Langsung ke modul terkait">
         <div className="alert-list">
           <QueueLink href="/admin/dokumen" icon={FileWarning} title={`${toVerify.length} jamaah menunggu verifikasi dokumen`} sub="Periksa unggahan dan setujui atau tolak" />
-          <QueueLink href={openIncidents[0] ? `/admin/keberangkatan/${openIncidents[0].departureId}` : "/admin/keberangkatan"} icon={FileWarning} title={`${openIncidents.length} insiden menunggu tindak lanjut`} sub={unassignedTl.length ? `${unassignedTl.length} keberangkatan menunggu penugasan Tour Leader` : "Pantau presensi & tindak lanjut"} />
+          <QueueLink href="/admin/insiden" icon={FileWarning} title={`${openIncidents.length} insiden menunggu tindak lanjut`} sub={unassignedTl.length ? `${unassignedTl.length} keberangkatan menunggu penugasan Tour Leader` : "Buka pusat insiden terpadu"} />
+          <QueueLink href="/admin/monitoring-presensi" icon={CalendarDays} title={`Monitoring Presensi · ${attendanceExceptions} ketidakhadiran`} sub="Pantau sesi bandara, bus, manasik, dan hotel lintas keberangkatan" />
+          <QueueLink href="/admin/kepatuhan" icon={FileWarning} title="Audit kepatuhan dokumen, paspor & visa" sub={`${toVerify.length + passports.length} jamaah memerlukan peninjauan berkas atau paspor`} />
           <QueueLink href="/admin/perlengkapan" icon={PackageCheck} title={`${kitsOpen.length} booking belum menerima kit lengkap`} sub="Alokasi dan serah terima perlengkapan" />
           <QueueLink href="/admin/rooming" icon={Users} title="Atur rooming list" sub={next ? `${members(state, next.id).length} jamaah pada ${next.id}` : "Pilih keberangkatan"} />
         </div>

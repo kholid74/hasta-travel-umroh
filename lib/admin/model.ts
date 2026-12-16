@@ -5,6 +5,7 @@ import { kitReady } from "./inventory";
 import { validDate } from "./hajj";
 import { DEMO_TODAY, newJamaah } from "@/content/admin/seed";
 import { cancelBooking, reconcileCommissions } from "./commissions";
+import { registerHajj } from "./hajj";
 export { cancelBooking };
 
 export const uid = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
@@ -35,10 +36,34 @@ export function paymentStatus(s: DemoState, b: Booking) {
 }
 export const documentPercent = (j: Jamaah) => Math.round(Object.values(j.documents).filter(s => s === "Terverifikasi").length / Object.keys(j.documents).length * 100);
 export const validPassport = (j: Jamaah, departureDate: string) => Boolean(j.passport && j.passportExpiry && new Date(j.passportExpiry).getTime() - new Date(departureDate).getTime() > 180 * 86400000);
+
+export type PassportStatusLabel = "Memenuhi persyaratan" | "Menunggu verifikasi" | "Perlu perpanjangan" | "Kedaluwarsa";
+
+/** Distinguish missing/expired passports from valid passports that fail the 180-day departure margin. */
+export function passportRequirementStatus(j: Jamaah, referenceDate: string, today = DEMO_TODAY): PassportStatusLabel {
+  const ref = (referenceDate || today).slice(0, 10);
+  const exp = j.passportExpiry ? j.passportExpiry.slice(0, 10) : "";
+  if (!j.passport || !exp) return "Kedaluwarsa";
+  if (exp <= today.slice(0, 10) || exp <= ref) return "Kedaluwarsa";
+  if (new Date(`${exp}T00:00:00Z`).getTime() - new Date(`${ref}T00:00:00Z`).getTime() <= 180 * 86400000) {
+    return "Perlu perpanjangan";
+  }
+  if (j.documents.Paspor !== "Terverifikasi") return "Menunggu verifikasi";
+  return "Memenuhi persyaratan";
+}
+
 export function readiness(s: DemoState, departureId: string) {
   const d = s.departures.find(d => d.id === departureId)!;
   const people = members(s, departureId);
   const ratio = (fn: (j: Jamaah) => boolean) => people.length ? Math.round(people.filter(fn).length / people.length * 100) : 0;
+  const depVehicles = (s.vehicles ?? []).filter(v => v.departureId === departureId);
+  const busAllocatedPct = people.length
+    ? ratio(j => depVehicles.length ? depVehicles.some(v => v.jamaahIds.includes(j.id)) : Boolean(j.bus))
+    : (d.checks.Bus ? 100 : 0);
+  const tlAssigned = (s.tourLeaderAssignments ?? []).some(a => a.departureId === departureId && a.status === "ACTIVE")
+    || (!((s.tourLeaderAssignments ?? []).length) && Boolean(d.checks["Tour leader"]));
+  const muthawwifAssigned = d.muthawwif !== undefined ? Boolean(d.muthawwif.trim()) : Boolean(d.checks.Muthawwif);
+
   const checks: Record<string, number> = {
     "Jamaah terkonfirmasi": people.length ? 100 : 0,
     Pembayaran: ratio(j => { const b = bookingFor(s, j.id); return Boolean(b && outstanding(s, b) === 0); }),
@@ -47,7 +72,13 @@ export function readiness(s: DemoState, departureId: string) {
     Kamar: ratio(j => ["Makkah", "Madinah"].every(h => s.rooms.some(r => r.departureId === departureId && r.hotel === h && r.jamaahIds.includes(j.id)))),
     Manasik: ratio(j => s.manasik.some(e => e.departureId === departureId && e.attendees.includes(j.id))),
     Perlengkapan: ratio(j => { const b = bookingFor(s, j.id); return !!b && kitReady(s, b.id); }),
-    ...Object.fromEntries(Object.entries(d.checks).map(([k, v]) => [k, v ? 100 : 0])),
+    "Tiket pesawat": d.checks["Tiket pesawat"] ? 100 : 0,
+    Hotel: d.checks.Hotel ? 100 : 0,
+    "Armada bus tersedia": d.checks.Bus ? 100 : 0,
+    "Alokasi bus jamaah": busAllocatedPct,
+    "Tour leader": tlAssigned ? 100 : 0,
+    Muthawwif: muthawwifAssigned ? 100 : 0,
+    Asuransi: d.checks.Asuransi ? 100 : 0,
   };
   return { checks, percent: Math.round(Object.values(checks).reduce((a, b) => a + b, 0) / Object.keys(checks).length) };
 }
@@ -115,6 +146,32 @@ export function convertLead(s: DemoState, leadId: string, departureId: string) {
     attributedAt: DEMO_TODAY,
     attributedBy: s.users.find(u => u.name === lead.sales)?.id ?? "USR-2",
   } : undefined);
+  lead.stage = "Booking";
+  lead.bookingId = b.id;
+  return b;
+}
+export function convertHajjLead(s: DemoState, leadId: string, gender: "Laki-laki" | "Perempuan" = "Laki-laki") {
+  const lead = s.leads.find(l => l.id === leadId);
+  if (!lead || lead.bookingId) throw new Error("Lead tidak tersedia atau sudah menjadi booking.");
+  if (!s.hajjPackages.some(p => p.id === lead.packageId)) throw new Error("Lead bukan paket Haji Khusus.");
+  const j = newJamaah(uid("JMH"), lead.name, lead.phone);
+  j.gender = gender;
+  if (lead.agentId) j.agentId = lead.agentId;
+  s.jamaah.unshift(j);
+  const b = registerHajj(s, lead.packageId, j.id);
+  if (lead.agentId) {
+    const agent = s.agents.find(a => a.id === lead.agentId);
+    b.attribution = {
+      agentId: lead.agentId,
+      source: lead.referralCode ? "REFERRAL_CODE" : "LEAD",
+      code: lead.referralCode ?? agent?.code ?? "",
+      attributedAt: DEMO_TODAY,
+      attributedBy: s.users.find(u => u.name === lead.sales)?.id ?? "USR-2",
+      lockedAt: "",
+      uplineSnapshot: [],
+      levelSnapshot: "",
+    };
+  }
   lead.stage = "Booking";
   lead.bookingId = b.id;
   return b;

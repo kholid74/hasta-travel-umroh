@@ -23,6 +23,10 @@ const Communication = dynamic(() => import("./Communication"));
 const CMS = dynamic(() => import("./CMS"));
 const Reports = dynamic(() => import("./Reports"));
 const System = dynamic(() => import("./System"));
+const MonitoringPresensi = dynamic(() => import("./MonitoringPresensi"));
+const IncidentsCenter = dynamic(() => import("./IncidentsCenter"));
+const ComplianceWorkspace = dynamic(() => import("./ComplianceWorkspace"));
+const ExecutiveInsights = dynamic(() => import("./ExecutiveInsights"));
 const OwnerDashboard = dynamic(() => import("./RoleDashboards").then(m => m.OwnerDashboard));
 const SalesDashboard = dynamic(() => import("./RoleDashboards").then(m => m.SalesDashboard));
 const FinanceDashboard = dynamic(() => import("./RoleDashboards").then(m => m.FinanceDashboard));
@@ -37,6 +41,8 @@ export function AdminScreen({ module, id }: { module: string; id?: string }) {
     notice = `Kewenangan ${roles[access.role].label} pada modul Komisi: mengatur kebijakan komisi, menyetujui pengajuan pencairan & penghargaan, serta mencatat penyesuaian manual. Penyiapan daftar pencairan & pencatatan pembayaran dilakukan oleh tim Finance.`;
   } else if (readOnly && module === "agen" && (can("agent.hierarchy") || can("agent.period_lock"))) {
     notice = `Kewenangan ${roles[access.role].label} pada modul Agen: memantau struktur jaringan mitra serta mengunci evaluasi karier kuartal. Perubahan profil mitra dikelola oleh Superadmin.`;
+  } else if (readOnly && ["monitoring-presensi", "insiden", "kepatuhan", "eksekutif"].includes(module)) {
+    notice = `Mode pemantauan ${roles[access.role].label}: Anda dapat memantau seluruh indikator, eksepsi, dan ekspor data secara langsung. Tindak lanjut lapangan dicatat oleh tim Operasional atau Tour Leader.`;
   } else if (readOnly) {
     notice = `Mode lihat saja untuk akses demo ${roles[access.role].label}: Anda tetap dapat mencari, memfilter, membuka detail, dan mengekspor data. Perubahan pada modul ini dilakukan oleh peran lain.`;
   }
@@ -61,10 +67,14 @@ function ModuleScreen({ module, id }: { module: string; id?: string }) {
   if (module === "rooming") return <Rooming />;
   if (module === "perlengkapan") return <Inventory />;
   if (["manasik", "transportasi"].includes(module)) return <Operations module={module} />;
+  if (module === "monitoring-presensi") return <MonitoringPresensi />;
+  if (module === "insiden") return <IncidentsCenter />;
+  if (module === "kepatuhan") return <ComplianceWorkspace />;
   if (["crm", "leads-website"].includes(module)) return <CRM website={module === "leads-website"} />;
   if (["agen", "komisi", "vendor"].includes(module)) return <Partners module={module} id={id} />;
   if (["broadcast", "notifikasi"].includes(module)) return <Communication module={module} />;
   if (module === "artikel" || module === "testimoni" || module === "galeri") return <CMS kind={module} />;
+  if (module === "eksekutif") return <ExecutiveInsights />;
   if (["laporan", "analytics"].includes(module)) return <Reports analytics={module === "analytics"} />;
   if (["users", "aktivitas", "settings"].includes(module)) return <System module={module} />;
   return <Dashboard />;

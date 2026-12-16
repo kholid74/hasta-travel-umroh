@@ -1,18 +1,19 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Plus, Plane, UserCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ClipboardCheck, Plane, Plus, ShieldAlert, UserCheck } from "lucide-react";
 import { useDemo, useModuleAccess } from "./Store";
-import { Badge, DataTable, Empty, Fields, Modal, PageHeader, Panel, Person, Progress, Stat, Confirm, Tabs } from "./ui";
+import { Badge, Confirm, DataTable, Empty, Fields, Modal, PageHeader, Panel, Person, Progress, SelectFilter, Stat, Tabs } from "./ui";
 import { dateLabel, members, readiness, uid } from "@/lib/admin/model";
+import { DEMO_TODAY } from "@/content/admin/seed";
 import {
   activeTourLeaderAssignment,
   assignTourLeader,
-  assignedTourLeaderUser,
   buildVehiclesFromState,
   unassignTourLeader,
   updateIncident,
 } from "@/lib/admin/field-operations";
+import { departureCommandSummary } from "@/lib/admin/wave4-selectors";
 import type { AttendanceSession, Departure, Incident } from "@/content/admin/types";
 
 const incidentStatusLabel: Record<Incident["status"], string> = {
@@ -27,6 +28,13 @@ const severityLabel: Record<Incident["severity"], string> = {
   HIGH: "Tinggi",
 };
 
+const PRIORITY_BADGE = {
+  PRIORITAS: { label: "Perlu tindakan", tone: "red" },
+  PERHATIAN: { label: "Perhatian", tone: "amber" },
+  SIAP: { label: "Siap", tone: "green" },
+  SELESAI: { label: "Selesai", tone: "neutral" },
+} as const;
+
 export default function Departures({ id }: { id?: string }) {
   const { state, actor, access, transact, can } = useDemo();
   const { writable, canOpen } = useModuleAccess();
@@ -34,18 +42,23 @@ export default function Departures({ id }: { id?: string }) {
   const [advance, setAdvance] = useState(false);
   const [tab, setTab] = useState("Ringkasan & Tim");
   const [tlModal, setTlModal] = useState(false);
+  const [staffEditModal, setStaffEditModal] = useState(false);
   const [sessionModal, setSessionModal] = useState<AttendanceSession | null>(null);
   const [incidentModal, setIncidentModal] = useState<Incident | null>(null);
+  const [lifecycleFilter, setLifecycleFilter] = useState<"SEMUA" | "PRIORITAS" | "Persiapan" | "Berangkat" | "Selesai">("SEMUA");
 
-  const d = state.departures.find(d => d.id === id);
+  const d = state.departures.find(item => item.id === id);
   if (id && !d) return <Empty title="Keberangkatan tidak ditemukan" />;
 
+  // --- DETAIL VIEW: /admin/keberangkatan/<id> (Departure Command Center) ---
   if (d) {
-    const ready = readiness(state, d.id);
+    const cmd = departureCommandSummary(state, d.id, DEMO_TODAY)!;
+    const ready = cmd.readiness;
     const people = members(state, d.id);
-    const pkg = state.packages.find(p => p.id === d.packageId);
-    const assignedTl = assignedTourLeaderUser(state, d.id);
+    const pkg = cmd.pkg;
+    const assignedTl = cmd.tourLeader;
     const activeAssign = activeTourLeaderAssignment(state, d.id, "TOUR_LEADER");
+    const activeMuthawwif = activeTourLeaderAssignment(state, d.id, "MUTHAWWIF");
     const tlHistory = (state.tourLeaderAssignments ?? []).filter(a => a.departureId === d.id);
     const eligibleTls = state.users.filter(u => u.roleId === "TOUR_LEADER" && u.active);
     const depSessions = (state.attendanceSessions ?? []).filter(a => a.departureId === d.id);
@@ -53,48 +66,74 @@ export default function Departures({ id }: { id?: string }) {
     const depProgress = (state.itineraryProgress ?? []).filter(p => p.departureId === d.id);
     const userName = (uidStr: string) => state.users.find(u => u.id === uidStr)?.name ?? uidStr;
 
+    const flightTimes = `${d.departureTime || "09:20 WIB"} / ${d.arrivalTime || "15:40 AST"}`;
+    const muthawwifLabel = activeMuthawwif
+      ? userName(activeMuthawwif.userId)
+      : (d.muthawwif !== undefined ? (d.muthawwif || "Belum ditetapkan") : (d.checks.Muthawwif ? "Ust. Abdullah Karim" : "Belum ditetapkan"));
+
     return (
       <>
-        <Link href="/admin/keberangkatan" className="text-button">← Semua keberangkatan</Link>
+        <Link href="/admin/keberangkatan" className="text-button">← Pusat Kendali Keberangkatan</Link>
         <PageHeader
           title={d.id}
-          description={`${pkg?.name ?? ""} · ${dateLabel(d.date)}`}
+          description={`${pkg?.name ?? ""} · ${dateLabel(d.date)} · ${cmd.lifecycleLabel}`}
           actions={
             <>
               <Badge>{d.status}</Badge>
-              {canOpen("hpp") && <Link className="admin-button" href={`/admin/hpp/${d.id}`}>HPP & Kalkulasi</Link>}
+              {canOpen("monitoring-presensi") && <Link className="admin-button" href={`/admin/monitoring-presensi?departure=${d.id}`}>Monitoring Presensi</Link>}
+              {canOpen("insiden") && <Link className="admin-button" href={`/admin/insiden?departure=${d.id}`}>Laporan Insiden</Link>}
+              {canOpen("hpp") && <Link className="admin-button" href={`/admin/hpp/${d.id}`}>HPP &amp; Kalkulasi</Link>}
               {canOpen("manifest") && <Link className="admin-button primary" href={`/admin/manifest?departure=${d.id}`}>Lihat manifest</Link>}
             </>
           }
         />
 
         <Tabs
-          items={["Ringkasan & Tim", "Presensi & Itinerary", `Insiden (${depIncidents.length})`]}
-          value={tab.startsWith("Insiden") ? `Insiden (${depIncidents.length})` : tab}
-          onChange={v => setTab(v.startsWith("Insiden") ? "Insiden" : v)}
+          items={["Ringkasan & Tim", `Kendala (${cmd.blockers.length})`, "Presensi & Itinerary", `Insiden (${depIncidents.length})`]}
+          value={tab.startsWith("Kendala") ? `Kendala (${cmd.blockers.length})` : tab.startsWith("Insiden") ? `Insiden (${depIncidents.length})` : tab}
+          onChange={v => {
+            if (v.startsWith("Kendala")) setTab("Kendala");
+            else if (v.startsWith("Insiden")) setTab("Insiden");
+            else setTab(v);
+          }}
         />
 
         {tab === "Ringkasan & Tim" && (
           <>
             <div className="dashboard-grid">
-              <Panel title="Kesiapan keberangkatan" subtitle="Dihitung dari data jamaah dan checklist tim">
+              <Panel
+                title={d.status === "Berangkat" ? "Eksekusi perjalanan aktif" : d.status === "Selesai" ? "Ringkasan pasca-perjalanan" : "Kesiapan keberangkatan"}
+                subtitle={d.status === "Persiapan" ? "Dihitung dari data jamaah, alokasi, dan checklist operasional" : "Status pelaksanaan rombongan saat ini"}
+              >
                 <div className="panel-body">
-                  <strong style={{ fontSize: 56, fontWeight: 650 }}>{ready.percent}<span style={{ fontSize: 22 }}>%</span></strong>
-                  <p className="muted">kesiapan operasional</p>
+                  {d.status === "Persiapan" ? (
+                    <>
+                      <strong style={{ fontSize: 52, fontWeight: 650 }}>{ready.percent}<span style={{ fontSize: 22 }}>%</span></strong>
+                      <p className="muted">kesiapan pra-keberangkatan · {cmd.blockers.length} hal perlu perhatian</p>
+                    </>
+                  ) : (
+                    <div className="stack" style={{ marginBottom: 12 }}>
+                      <strong style={{ fontSize: 24, fontWeight: 650 }}>{d.status === "Berangkat" ? "Rombongan sedang dalam perjalanan" : "Perjalanan selesai"}</strong>
+                      <p className="muted">{cmd.sessionsCount} sesi presensi · {cmd.absentCount} catatan tidak hadir · {cmd.openIncidentsCount} insiden aktif</p>
+                    </div>
+                  )}
                   <div className="two-columns section-gap">
                     {Object.entries(ready.checks).map(([k, v]) => <Progress key={k} value={v} label={k} />)}
                   </div>
                 </div>
               </Panel>
+
               <Panel title="Informasi rombongan & tim">
                 <Fields
                   data={{
                     "Tanggal berangkat": dateLabel(d.date),
                     "Jamaah / kapasitas": `${people.length} / ${d.capacity}`,
-                    Penerbangan: `${d.airline} · ${d.flight}`,
+                    Penerbangan: `${d.airline} · ${d.flight} (${d.terminal || "Terminal 3, Soekarno-Hatta"})`,
+                    "Jam lokal": flightTimes,
                     PNR: d.pnr,
+                    "Armada bus": cmd.vehicles.length ? `${cmd.vehicles.length} armada (${cmd.busAssignedCount}/${people.length} teralokasi)` : "Belum ada armada",
                     "Tour leader": assignedTl ? `${assignedTl.name} (Aktif)` : "Belum ditetapkan",
-                    Muthawwif: "Ust. Abdullah Karim",
+                    Muthawwif: muthawwifLabel,
                   }}
                 />
                 <div className="panel-body admin-actions">
@@ -103,7 +142,13 @@ export default function Departures({ id }: { id?: string }) {
                       <UserCheck size={14} /> {assignedTl ? "Ubah Tour Leader" : "Tetapkan Tour Leader"}
                     </button>
                   )}
+                  {writable && (
+                    <button className="admin-button" onClick={() => setStaffEditModal(true)}>
+                      Atur muthawwif &amp; terminal
+                    </button>
+                  )}
                   {canOpen("rooming") && <Link className="admin-button" href={`/admin/rooming?departure=${d.id}`}>{writable ? "Atur kamar" : "Lihat kamar"}</Link>}
+                  {canOpen("transportasi") && <Link className="admin-button" href={`/admin/transportasi?departure=${d.id}`}>{writable ? "Atur bus" : "Lihat bus"}</Link>}
                   {writable && d.status !== "Selesai" && (
                     <button className="admin-button primary" onClick={() => setAdvance(true)}>
                       {d.status === "Persiapan" ? "Tandai berangkat" : "Selesaikan perjalanan"}
@@ -112,6 +157,23 @@ export default function Departures({ id }: { id?: string }) {
                 </div>
               </Panel>
             </div>
+
+            {cmd.blockers.length > 0 && (
+              <Panel title={`Prioritas tindak lanjut (${cmd.blockers.length})`} subtitle="Klik item untuk langsung membuka modul sumber">
+                <div className="alert-list">
+                  {cmd.blockers.slice(0, 5).map(b => (
+                    <Link key={b.id} href={b.href}>
+                      <span className="alert-icon"><AlertTriangle size={16} /></span>
+                      <span style={{ flex: 1 }}>
+                        <b>{b.category} · {b.severity === "TINGGI" ? "Prioritas Tinggi" : "Perhatian"}</b>
+                        <small>{b.message}</small>
+                      </span>
+                      <Badge>{b.count} item →</Badge>
+                    </Link>
+                  ))}
+                </div>
+              </Panel>
+            )}
 
             {tlHistory.length > 0 && (
               <Panel title="Riwayat penugasan Tour Leader" subtitle="Audit penugasan petugas lapangan">
@@ -162,9 +224,45 @@ export default function Departures({ id }: { id?: string }) {
           </>
         )}
 
+        {tab === "Kendala" && (
+          <div className="stack">
+            <div className="admin-stats">
+              <Stat label="Pembayaran lunas" value={`${cmd.paidFullCount} / ${people.length}`} detail="Jamaah lunas terverifikasi" />
+              <Stat label="Paspor valid" value={`${cmd.passportValidCount} / ${people.length}`} detail="Terverifikasi & > 180 hari" />
+              <Stat label="Visa disetujui" value={`${cmd.visaApprovedCount} / ${people.length}`} detail={`${cmd.docCompleteCount} dokumen 100%`} />
+              <Stat label="Kamar, Bus & Kit" value={`${cmd.roomAssignedCount}/${cmd.busAssignedCount}/${cmd.kitReadyCount}`} detail={`Dari ${people.length} jamaah rombongan`} />
+            </div>
+
+            <Panel title="Daftar kendala keberangkatan" subtitle="Urutan berdasarkan tingkat prioritas operasional">
+              {cmd.blockers.length === 0 ? (
+                <div className="panel-body">
+                  <p className="admin-notice">Tidak ada kendala aktif. Seluruh aspek dokumen, alokasi, dan checklist telah siap.</p>
+                </div>
+              ) : (
+                <div className="alert-list">
+                  {cmd.blockers.map(b => (
+                    <Link key={b.id} href={b.href}>
+                      <span className="alert-icon"><ShieldAlert size={16} /></span>
+                      <span style={{ flex: 1 }}>
+                        <b>{b.category}</b>
+                        <small>{b.message}</small>
+                      </span>
+                      <Badge>{b.severity}</Badge>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </Panel>
+          </div>
+        )}
+
         {tab === "Presensi & Itinerary" && (
           <div className="stack">
-            <Panel title="Pemantauan presensi lapangan" subtitle="Rekap sesi presensi yang dicatat Tour Leader atau Operasional">
+            <Panel
+              title="Pemantauan presensi lapangan"
+              subtitle="Rekap sesi presensi yang dicatat Tour Leader atau Operasional"
+              action={canOpen("monitoring-presensi") ? <Link className="text-button" href={`/admin/monitoring-presensi?departure=${d.id}`}>Buka Monitoring Presensi →</Link> : undefined}
+            >
               {depSessions.length === 0 ? (
                 <div className="panel-body"><p className="muted">Belum ada sesi presensi tercatat untuk keberangkatan ini.</p></div>
               ) : (
@@ -205,7 +303,11 @@ export default function Departures({ id }: { id?: string }) {
         )}
 
         {tab.startsWith("Insiden") && (
-          <Panel title="Pemantauan & tindak lanjut insiden" subtitle="Laporan lapangan dari Tour Leader dan penyelesaian Operasional">
+          <Panel
+            title="Pemantauan & tindak lanjut insiden"
+            subtitle="Laporan lapangan dari Tour Leader dan penyelesaian Operasional"
+            action={canOpen("insiden") ? <Link className="text-button" href={`/admin/insiden?departure=${d.id}`}>Buka Laporan Insiden →</Link> : undefined}
+          >
             {depIncidents.length === 0 ? (
               <div className="panel-body"><p className="muted">Belum ada insiden tercatat untuk keberangkatan ini.</p></div>
             ) : (
@@ -262,6 +364,41 @@ export default function Departures({ id }: { id?: string }) {
               <div className="modal-actions">
                 <button type="button" className="admin-button" onClick={() => setTlModal(false)}>Batal</button>
                 <button className="admin-button primary">Simpan penugasan</button>
+              </div>
+            </form>
+          </Modal>
+        )}
+
+        {staffEditModal && (
+          <Modal title={`Muthawwif & Jadwal Bandara · ${d.id}`} onClose={() => setStaffEditModal(false)}>
+            <form
+              className="admin-form"
+              onSubmit={e => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                const muthawwif = String(f.get("muthawwif") ?? "").trim();
+                const terminal = String(f.get("terminal") ?? "").trim();
+                const departureTime = String(f.get("departureTime") ?? "").trim();
+                const arrivalTime = String(f.get("arrivalTime") ?? "").trim();
+                if (transact(s => {
+                  const target = s.departures.find(item => item.id === d.id)!;
+                  target.muthawwif = muthawwif;
+                  target.checks.Muthawwif = Boolean(muthawwif.trim());
+                  target.terminal = terminal;
+                  target.departureTime = departureTime;
+                  target.arrivalTime = arrivalTime;
+                }, `Informasi pendamping & bandara ${d.id} diperbarui`, "Keberangkatan")) setStaffEditModal(false);
+              }}
+            >
+              <label>Nama Muthawwif<input name="muthawwif" defaultValue={d.muthawwif ?? "Ust. Abdullah Karim"} maxLength={80} required /></label>
+              <label>Terminal Bandara<input name="terminal" defaultValue={d.terminal ?? "Terminal 3, Soekarno-Hatta"} maxLength={80} /></label>
+              <div className="form-grid">
+                <label>Waktu Berangkat<input name="departureTime" defaultValue={d.departureTime ?? "09:20 WIB"} maxLength={30} /></label>
+                <label>Waktu Tiba (AST)<input name="arrivalTime" defaultValue={d.arrivalTime ?? "15:40 AST"} maxLength={30} /></label>
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="admin-button" onClick={() => setStaffEditModal(false)}>Batal</button>
+                <button className="admin-button primary">Simpan perubahan</button>
               </div>
             </form>
           </Modal>
@@ -346,47 +483,158 @@ export default function Departures({ id }: { id?: string }) {
     );
   }
 
+  // --- OVERVIEW: /admin/keberangkatan (Pusat Kendali Keberangkatan) ---
+  const summaries = state.departures
+    .map(dep => departureCommandSummary(state, dep.id, DEMO_TODAY)!)
+    .sort((a, b) => {
+      const rank = { PRIORITAS: 0, PERHATIAN: 1, SIAP: 2, SELESAI: 3 };
+      return rank[a.priority] - rank[b.priority] || a.departure.date.localeCompare(b.departure.date);
+    });
+
+  const filteredSummaries = summaries.filter(s => {
+    if (lifecycleFilter === "PRIORITAS") return s.priority === "PRIORITAS";
+    if (lifecycleFilter !== "SEMUA") return s.departure.status === lifecycleFilter;
+    return true;
+  });
+
+  const prepCount = summaries.filter(s => s.departure.status === "Persiapan").length;
+  const activeCount = summaries.filter(s => s.departure.status === "Berangkat").length;
+  const completedCount = summaries.filter(s => s.departure.status === "Selesai").length;
+  const priorityCount = summaries.filter(s => s.priority === "PRIORITAS").length;
+  const hajjActive = state.bookings.filter(b => b.productType === "HAJJ_SPECIAL" && b.status === "Aktif");
+
   return (
     <>
       <PageHeader
-        title="Keberangkatan"
-        description="Dari produk perjalanan menjadi rombongan yang siap berangkat."
-        actions={writable ? <button className="admin-button primary" onClick={() => setCreate(true)}><Plus size={15} />Buat keberangkatan</button> : undefined}
+        title="Pusat Kendali Keberangkatan"
+        description="Pemantauan lintas rombongan: pra-keberangkatan, perjalanan berjalan, blocker prioritas, tim lapangan, dan transportasi."
+        actions={
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {canOpen("monitoring-presensi") && <Link className="admin-button" href="/admin/monitoring-presensi"><ClipboardCheck size={14} /> Monitoring Presensi</Link>}
+            {canOpen("insiden") && <Link className="admin-button" href="/admin/insiden"><AlertTriangle size={14} /> Laporan Insiden</Link>}
+            {writable && <button className="admin-button primary" onClick={() => setCreate(true)}><Plus size={15} />Buat keberangkatan</button>}
+          </div>
+        }
       />
+
       <div className="admin-stats">
-        <Stat label="Total keberangkatan" value={state.departures.length} detail="Batch operasional" icon={<Plane />} />
-        <Stat label="Dalam persiapan" value={state.departures.filter(d => d.status === "Persiapan").length} detail="Pantau checklist persiapan" />
-        <Stat label="Sedang berjalan" value={state.departures.filter(d => d.status === "Berangkat").length} detail="Rombongan di perjalanan" />
-        <Stat label="Selesai" value={state.departures.filter(d => d.status === "Selesai").length} detail="Perjalanan ditutup" />
+        <Stat label="Perlu perhatian segera" value={priorityCount} detail={`${prepCount} persiapan · ${activeCount} berjalan`} icon={<AlertTriangle />} />
+        <Stat label="Dalam persiapan" value={prepCount} detail="Pra-keberangkatan" icon={<Plane />} />
+        <Stat label="Sedang berjalan" value={activeCount} detail="Eksekusi lapangan aktif" icon={<CheckCircle2 />} />
+        <Stat label="Selesai" value={completedCount} detail={`${summaries.length} total keberangkatan`} />
       </div>
+
+      <div className="admin-actions" style={{ marginBottom: 16, flexWrap: "wrap" }}>
+        <SelectFilter
+          label="Filter siklus keberangkatan"
+          value={lifecycleFilter}
+          onChange={v => setLifecycleFilter((v || "SEMUA") as typeof lifecycleFilter)}
+          options={[
+            { value: "SEMUA", label: `Semua (${summaries.length})` },
+            { value: "PRIORITAS", label: `Perlu perhatian (${priorityCount})` },
+            { value: "Persiapan", label: `Persiapan (${prepCount})` },
+            { value: "Berangkat", label: `Sedang berjalan (${activeCount})` },
+            { value: "Selesai", label: `Selesai (${completedCount})` },
+          ]}
+        />
+      </div>
+
       <DataTable
-        title="keberangkatan"
-        rows={state.departures}
+        title="pusat kendali keberangkatan"
+        rows={filteredSummaries}
         columns={[
-          { label: "Kode keberangkatan", value: d => d.id, render: d => <Link className="text-button" href={`/admin/keberangkatan/${d.id}`}>{d.id}<small>{dateLabel(d.date)}</small></Link> },
-          { label: "Paket", value: d => state.packages.find(p => p.id === d.packageId)?.name ?? "" },
+          {
+            label: "Keberangkatan",
+            value: s => `${s.departure.id} ${s.pkg?.name ?? ""}`,
+            render: s => (
+              <Link className="text-button" href={`/admin/keberangkatan/${s.departure.id}`}>
+                <b>{s.departure.id}</b>
+                <small>{dateLabel(s.departure.date)} · {s.lifecycleLabel}</small>
+              </Link>
+            ),
+          },
+          { label: "Paket", value: s => s.pkg?.name ?? "" },
           {
             label: "Tour Leader",
-            value: d => assignedTourLeaderUser(state, d.id)?.name ?? "Belum ditetapkan",
-            render: d => {
-              const tl = assignedTourLeaderUser(state, d.id);
-              return tl ? tl.name : <span className="muted">Belum ditetapkan</span>;
-            },
+            value: s => s.tourLeader?.name ?? "Belum ditetapkan",
+            render: s => s.tourLeader ? s.tourLeader.name : <Badge>Belum ada TL</Badge>,
           },
-          { label: "Kapasitas", value: d => `${members(state, d.id).length} / ${d.capacity}` },
-          { label: "Kesiapan", value: d => readiness(state, d.id).percent, render: d => <Progress value={readiness(state, d.id).percent} label={`${readiness(state, d.id).percent}%`} /> },
           {
-            label: "Insiden aktif",
-            value: d => (state.incidents ?? []).filter(i => i.departureId === d.id && i.status !== "RESOLVED").length,
-            render: d => {
-              const open = (state.incidents ?? []).filter(i => i.departureId === d.id && i.status !== "RESOLVED").length;
-              return open > 0 ? <Badge>{`${open} terbuka`}</Badge> : <span className="muted">0</span>;
-            },
+            label: "Jamaah & Armada",
+            value: s => `${s.peopleCount} / ${s.departure.capacity}`,
+            render: s => (
+              <>
+                <b>{s.peopleCount} / {s.departure.capacity}</b>
+                <small>{s.vehicles.length} bus ({s.busAssignedCount} terpasang)</small>
+              </>
+            ),
           },
-          { label: "Status", value: d => d.status, render: d => <Badge>{d.status}</Badge> },
-          ...(canOpen("manifest") ? [{ label: "Manifest", value: (d: Departure) => d.id, render: (d: Departure) => <Link className="text-button" href={`/admin/manifest?departure=${d.id}`}>Buka →</Link> }] : []),
+          {
+            label: "Kesiapan / Eksekusi",
+            value: s => s.departure.status === "Persiapan" ? s.readiness.percent : 100,
+            render: s => s.departure.status === "Persiapan"
+              ? (
+                <>
+                  <Progress value={s.readiness.percent} label={`${s.readiness.percent}%`} />
+                  <small>Lunas {s.paidFullCount}/{s.peopleCount} · Paspor {s.passportValidCount}/{s.peopleCount} · Visa {s.visaApprovedCount}/{s.peopleCount}</small>
+                </>
+              )
+              : (
+                <>
+                  <Badge>{s.departure.status === "Berangkat" ? "Dalam perjalanan" : "Selesai"}</Badge>
+                  <small>{s.sessionsCount} sesi presensi · {s.absentCount} eksepsi</small>
+                </>
+              ),
+          },
+          {
+            label: "Prioritas & Kendala",
+            value: s => `${s.priority} ${s.blockers.length}`,
+            render: s => (
+              <>
+                <span className={`admin-badge ${PRIORITY_BADGE[s.priority].tone}`}>
+                  <span className="badge-dot" />
+                  {PRIORITY_BADGE[s.priority].label}
+                </span>
+                <small>{s.openIncidentsCount} insiden aktif · {s.blockers.length} kendala</small>
+              </>
+            ),
+          },
+          {
+            label: "Aksi",
+            value: s => s.departure.id,
+            render: s => (
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <Link className="text-button" href={`/admin/keberangkatan/${s.departure.id}`}>Kendali →</Link>
+                {canOpen("manifest") && <Link className="text-button" href={`/admin/manifest?departure=${s.departure.id}`}>Manifest</Link>}
+              </div>
+            ),
+          },
         ]}
       />
+
+      <div className="section-gap">
+        <Panel
+          title="Ringkasan Program Haji Khusus (Non-Batch Tanggal)"
+          subtitle="Pendaftaran Haji Khusus dikelola per porsi & tahapan investasi, terpisah dari jadwal Umrah"
+          action={canOpen("haji-khusus") ? <Link className="text-button" href="/admin/haji-khusus">Kelola Haji Khusus →</Link> : undefined}
+        >
+          <div className="panel-body two-columns">
+            {state.hajjPackages.map(h => {
+              const count = hajjActive.filter(b => b.hajjPackageId === h.id).length;
+              return (
+                <div key={h.id} className="checklist-row" style={{ alignItems: "center" }}>
+                  <span>
+                    <b>{h.name}</b>
+                    <small>Target tahun {h.departureYear} · {count} / {h.capacity} jamaah terdaftar</small>
+                  </span>
+                  <Badge>{h.status}</Badge>
+                </div>
+              );
+            })}
+          </div>
+        </Panel>
+      </div>
+
       {create && (
         <Modal title="Buat keberangkatan" onClose={() => setCreate(false)}>
           <form
@@ -395,7 +643,18 @@ export default function Departures({ id }: { id?: string }) {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
               if (transact(s => {
-                const newDep: Departure = { id: uid("UMR"), packageId: String(f.get("package")), date: String(f.get("date")), capacity: Number(f.get("capacity")), airline: String(f.get("airline")), flight: String(f.get("flight")), origin: "CGK", pnr: "Belum diterbitkan", status: "Persiapan", checks: { "Tiket pesawat": false, Hotel: false, Bus: false, "Tour leader": false, Muthawwif: false, Asuransi: false } };
+                const newDep: Departure = {
+                  id: uid("UMR"),
+                  packageId: String(f.get("package")),
+                  date: String(f.get("date")),
+                  capacity: Number(f.get("capacity")),
+                  airline: String(f.get("airline")),
+                  flight: String(f.get("flight")),
+                  origin: "CGK",
+                  pnr: "Belum diterbitkan",
+                  status: "Persiapan",
+                  checks: { "Tiket pesawat": false, Hotel: false, Bus: false, "Tour leader": false, Muthawwif: false, Asuransi: false },
+                };
                 s.departures.unshift(newDep);
                 s.vehicles.push(...buildVehiclesFromState({ departures: [newDep], bookings: [], jamaah: [] }));
               }, "Keberangkatan baru dibuat", "Keberangkatan")) setCreate(false);

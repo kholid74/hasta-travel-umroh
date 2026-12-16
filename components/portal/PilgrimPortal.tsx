@@ -829,6 +829,7 @@ export function PilgrimPerjalanan() {
                   Keberangkatan: `${departure.id} · ${dateLabel(departure.date)}`,
                   "Hitung mundur": departureCountdown(departure, booking),
                   "Maskapai & nomor": `${departure.airline} · ${departure.flight}`,
+                  "Jadwal & terminal": `${departure.departureTime || "09:20 WIB"} / ${departure.arrivalTime || "15:40 AST"} · ${departure.terminal || "Terminal 3, Soekarno-Hatta"}`,
                   "Bandara asal & PNR": `${departure.origin} · PNR ${departure.pnr}`,
                 }}
               />

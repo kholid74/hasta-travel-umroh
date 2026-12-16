@@ -198,6 +198,7 @@ export function TourLeaderHome() {
                 ? `Perjalanan selesai (${pkg.duration} hari)`
                 : `Persiapan keberangkatan · ${departure.origin}`,
             Penerbangan: `${departure.airline} ${departure.flight} (PNR ${departure.pnr})`,
+            "Jadwal & terminal": `${departure.departureTime || "09:20 WIB"} / ${departure.arrivalTime || "15:40 AST"} · ${departure.terminal || "Terminal 3, Soekarno-Hatta"}`,
             "Hotel Makkah / Madinah": `${pkg.makkahHotel.name} · ${pkg.madinahHotel.name}`,
           }}
         />

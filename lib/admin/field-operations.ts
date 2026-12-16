@@ -134,7 +134,16 @@ export function vehicleForJamaah(s: Pick<DemoState, "vehicles">, departureId: st
 
 export function upsertVehicle(
   s: DemoState,
-  input: { id?: string; departureId: string; label: string; capacity: number; segment: string; driverName: string; driverPhone: string },
+  input: {
+    id?: string;
+    departureId: string;
+    label: string;
+    capacity: number;
+    segment: string;
+    driverName: string;
+    driverPhone: string;
+    status?: Vehicle["status"];
+  },
 ) {
   if (!s.departures.some(d => d.id === input.departureId)) throw new Error("Keberangkatan tidak ditemukan.");
   const label = input.label.trim();
@@ -165,6 +174,7 @@ export function upsertVehicle(
     existing.segment = segment;
     existing.driverName = driverName;
     existing.driverPhone = driverPhone;
+    if (input.status) existing.status = input.status;
     if (oldLabel !== label) {
       s.jamaah.filter(j => existing.jamaahIds.includes(j.id)).forEach(j => { j.bus = label; });
     }
@@ -180,6 +190,7 @@ export function upsertVehicle(
     driverName,
     driverPhone,
     jamaahIds: [],
+    ...(input.status ? { status: input.status } : {}),
   };
   s.vehicles.push(created);
   return created;
@@ -210,6 +221,16 @@ export function assignPassengersToVehicle(s: DemoState, departureId: string, veh
   for (const j of s.jamaah) {
     if (moving.has(j.id)) j.bus = vehicle.label;
   }
+}
+
+export function unassignPassengerFromVehicle(s: DemoState, departureId: string, jamaahId: string) {
+  for (const v of s.vehicles ?? []) {
+    if (v.departureId === departureId) {
+      v.jamaahIds = v.jamaahIds.filter(id => id !== jamaahId);
+    }
+  }
+  const person = s.jamaah.find(j => j.id === jamaahId);
+  if (person) person.bus = "";
 }
 
 export function buildVehiclesFromState(

@@ -42,7 +42,7 @@ export type RoleDefinition = {
   portalTabs?: readonly PortalTab[];
 };
 
-const ALL_SLUGS = ["dashboard", "panduan", "crm", "booking", "jamaah", "paket", "haji-khusus", "keberangkatan", "manifest", "dokumen", "rooming", "manasik", "transportasi", "hpp", "pembayaran", "invoice", "pengeluaran", "komisi", "agen", "vendor", "perlengkapan", "broadcast", "notifikasi", "laporan", "analytics", "website-paket", "artikel", "testimoni", "galeri", "leads-website", "users", "aktivitas", "settings"] as const;
+const ALL_SLUGS = ["dashboard", "panduan", "crm", "booking", "jamaah", "paket", "haji-khusus", "keberangkatan", "manifest", "dokumen", "rooming", "manasik", "transportasi", "monitoring-presensi", "insiden", "kepatuhan", "hpp", "pembayaran", "invoice", "pengeluaran", "komisi", "agen", "vendor", "perlengkapan", "broadcast", "notifikasi", "eksekutif", "laporan", "analytics", "website-paket", "artikel", "testimoni", "galeri", "leads-website", "users", "aktivitas", "settings"] as const;
 const access = (read: readonly string[], write: readonly string[] = []): Record<string, ModuleAccess> => ({
   ...Object.fromEntries(read.map(slug => [slug, "read" as const])),
   ...Object.fromEntries(write.map(slug => [slug, "write" as const])),
@@ -54,7 +54,7 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
   SUPERADMIN: {
     id: "SUPERADMIN", label: "Superadmin", shortLabel: "Superadmin",
     description: "Seluruh modul workspace, pengaturan, dan reset data demo.",
-    destination: "Dashboard lengkap · 33 modul",
+    destination: "Dashboard lengkap · 37 modul",
     shell: "admin", home: "/admin/dashboard", persona: { kind: "staff", defaultId: "USR-1" },
     modules: access([], ALL_SLUGS),
     actions: actionIds,
@@ -73,7 +73,7 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
     destination: "Dashboard penjualan",
     shell: "admin", home: "/admin/dashboard", persona: { kind: "staff", defaultId: "USR-2" },
     modules: access(
-      [...STAFF_BASE, "paket", "keberangkatan", "manifest", "rooming", "manasik", "invoice", "agen", "perlengkapan", "laporan", "analytics"],
+      [...STAFF_BASE, "paket", "keberangkatan", "manifest", "rooming", "manasik", "kepatuhan", "invoice", "agen", "perlengkapan", "laporan", "analytics"],
       ["notifikasi", "crm", "booking", "jamaah", "haji-khusus", "dokumen", "pembayaran", "broadcast", "website-paket", "artikel", "testimoni", "galeri", "leads-website"],
     ),
     actions: ["lead.create", "booking.create", "payment.record", "document.upload", "broadcast.publish", "notification.read"],
@@ -84,7 +84,7 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
     destination: "Dashboard keuangan",
     shell: "admin", home: "/admin/dashboard", persona: { kind: "staff", defaultId: "USR-3" },
     modules: access(
-      [...STAFF_BASE, "booking", "jamaah", "paket", "haji-khusus", "keberangkatan", "agen", "perlengkapan", "laporan", "analytics", "aktivitas", "settings"],
+      [...STAFF_BASE, "booking", "jamaah", "paket", "haji-khusus", "keberangkatan", "kepatuhan", "agen", "perlengkapan", "eksekutif", "laporan", "analytics", "aktivitas", "settings"],
       ["notifikasi", "hpp", "pembayaran", "invoice", "pengeluaran", "komisi", "vendor"],
     ),
     actions: ["payment.record", "payment.verify", "booking.cancel", "agent.period_lock", "payout.prepare", "commission.pay", "notification.read"],
@@ -96,7 +96,7 @@ export const roles: Readonly<Record<UserRole, RoleDefinition>> = {
     shell: "admin", home: "/admin/dashboard", persona: { kind: "staff", defaultId: "USR-5" },
     modules: access(
       [...STAFF_BASE, "crm", "booking", "hpp", "pengeluaran", "vendor", "laporan", "analytics"],
-      ["notifikasi", "jamaah", "paket", "haji-khusus", "keberangkatan", "manifest", "dokumen", "rooming", "manasik", "transportasi", "perlengkapan", "broadcast"],
+      ["notifikasi", "jamaah", "paket", "haji-khusus", "keberangkatan", "manifest", "dokumen", "rooming", "manasik", "transportasi", "monitoring-presensi", "insiden", "kepatuhan", "perlengkapan", "broadcast"],
     ),
     actions: [
       "document.upload", "document.verify", "visa.update",

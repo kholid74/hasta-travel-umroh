@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { CalendarClock, Info, LogOut, Repeat2, UserRound } from "lucide-react";
+import { Info, LogOut, Repeat2, UserRound } from "lucide-react";
 import { logout } from "@/app/admin/actions";
-import { roles, type UserRole } from "@/content/admin/roles";
+import { roles } from "@/content/admin/roles";
 import { useDemo } from "@/components/admin/Store";
 import { Fields } from "@/components/admin/ui";
 import {
@@ -34,25 +34,7 @@ import {
   TourLeaderRombongan,
 } from "./TourLeaderPortal";
 
-/** Optional future-section registry (currently all planned Wave 1–3 portal modules are live). */
-const upcoming: Record<UserRole, Record<string, { title: string; text: string; milestone: string }>> = {
-  AGENT: {},
-  TOUR_LEADER: {},
-  PILGRIM: {},
-  SUPERADMIN: {}, OWNER: {}, SALES_CS: {}, FINANCE: {}, OPERATIONS: {},
-};
-
-function ComingSoon({ title, text, milestone }: { title: string; text: string; milestone: string }) {
-  return (
-    <section className="portal-card portal-soon" aria-labelledby="soon-title">
-      <span className="portal-soon-icon"><CalendarClock size={22} aria-hidden="true" /></span>
-      <span className="admin-badge neutral"><span className="badge-dot" />Segera hadir · {milestone}</span>
-      <h1 id="soon-title">{title}</h1>
-      <p>{text}</p>
-      <p className="muted">Fitur ini dijadwalkan pada fase lanjutan. Belum ada data yang ditampilkan agar demo tidak menampilkan angka buatan.</p>
-    </section>
-  );
-}
+/** Live portal route dispatcher across Agent, Tour Leader, and Jamaah portals. */
 
 function More() {
   const { access, actor } = useDemo();
@@ -148,10 +130,6 @@ export function PortalScreen({ section }: { section: string }) {
     if (section === "perlengkapan") return <PilgrimPerlengkapan />;
     if (section === "profil") return <PilgrimProfil />;
     return <PilgrimHome />;
-  }
-  if (section) {
-    const f = upcoming[access.role]?.[section];
-    return f ? <ComingSoon {...f} /> : null;
   }
   return null;
 }

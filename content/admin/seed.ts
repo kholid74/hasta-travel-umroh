@@ -62,7 +62,7 @@ export function createSeed(): DemoState {
         Hotel: true,
         Bus: i < 5 || i >= 6,
         "Tour leader": i === 0 || i >= 6,
-        Muthawwif: i < 6 || i >= 6,
+        Muthawwif: true,
         Asuransi: true,
       },
     };
@@ -188,7 +188,7 @@ export function createSeed(): DemoState {
     { id: "TLA-2", departureId: departures[6].id, userId: "USR-6", role: "TOUR_LEADER", assignedAt: "2026-09-18T10:00:00Z", assignedBy: "USR-5", status: "ACTIVE" },
     { id: "TLA-3", departureId: departures[7].id, userId: "USR-6", role: "TOUR_LEADER", assignedAt: "2026-09-01T08:00:00Z", assignedBy: "USR-5", status: "ACTIVE" },
   ];
-  const manasik = ["Manasik #1", "Manasik #2", "Technical Meeting", "Verifikasi Dokumen", "Airport Briefing"].map((name, i) => ({ id: `EVT-${i + 1}`, name, date: `2026-10-0${3 + i}`, time: "09:00", location: i === 4 ? "Terminal 3 Soekarno-Hatta" : "Aula Hasta Travel, Jakarta", speaker: "Ust. Abdullah Karim", departureId: departures[0].id, attendees: i === 0 ? jamaah.slice(0, 12).map(j => j.id) : [] }));
+  const manasik = ["Manasik #1", "Manasik #2", "Technical Meeting", "Verifikasi Dokumen", "Airport Briefing"].map((name, i) => ({ id: `EVT-${i + 1}`, name, date: i === 0 ? "2026-09-26" : `2026-10-0${3 + i}`, time: "09:00", location: i === 4 ? "Terminal 3 Soekarno-Hatta" : "Aula Hasta Travel, Jakarta", speaker: "Ust. Abdullah Karim", departureId: departures[0].id, attendees: i === 0 ? jamaah.slice(0, 12).map(j => j.id) : [] }));
   const activeMembers = (depId: string) => bookings.filter(b => b.departureId === depId && b.status === "Aktif").map(b => jamaah.find(j => j.id === b.jamaahId)!);
   const dep6Members = activeMembers(departures[6].id);
   const dep7Members = activeMembers(departures[7].id);

@@ -12,6 +12,7 @@ export type Departure = {
   id: string; packageId: string; date: string; capacity: number; airline: string;
   flight: string; origin: string; pnr: string; status: "Persiapan" | "Berangkat" | "Selesai";
   checks: Record<string, boolean>;
+  departureTime?: string; arrivalTime?: string; terminal?: string; muthawwif?: string;
 };
 export type DocumentStatus = "Belum ada" | "Diunggah" | "Terverifikasi" | "Ditolak";
 export type VisaStatus = "Belum diajukan" | "Diajukan" | "Diproses" | "Disetujui" | "Ditolak";
@@ -38,6 +39,7 @@ export type Lead = {
   id: string; name: string; phone: string; packageId: string; source: string; sales: string;
   stage: typeof leadStages[number]; lastContact: string; followUp: string; notes: string[];
   bookingId?: string; agentId?: string; referralCode?: string;
+  ownerUserId?: string; lostReason?: string; lostAt?: string;
 };
 export type Agent = {
   id: string; name: string; phone: string; city: string;
@@ -72,6 +74,7 @@ export type Vehicle = {
   driverName: string;
   driverPhone: string;
   jamaahIds: string[];
+  status?: "SIAP" | "PERLU_KONFIRMASI" | "CADANGAN";
 };
 export type AttendanceKind = "MANASIK" | "AIRPORT_CHECKIN" | "BUS_BOARDING" | "HOTEL_CHECKIN" | "ITINERARY";
 export type AttendanceStatus = "PRESENT" | "ABSENT" | "EXCUSED";
