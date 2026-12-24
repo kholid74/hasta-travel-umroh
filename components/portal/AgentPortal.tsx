@@ -44,7 +44,7 @@ export function AgentHome() {
   const { state, access } = useDemo();
   const [copied, setCopied] = useState<string | null>(null);
   const [showLeadModal, setShowLeadModal] = useState(false);
-  const [origin, setOrigin] = useState(state.settings.website || "https://hasta-travel.demo.kalsara.id");
+  const [origin, setOrigin] = useState(state.settings.website || "https://travel-umroh.demo.kalsara.id");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -867,7 +867,7 @@ export function AgentPaketCatalog() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [leadPackageId, setLeadPackageId] = useState<string | null>(null);
   const [brochureTarget, setBrochureTarget] = useState<{ type: ProductType; id: string; name: string } | null>(null);
-  const [origin, setOrigin] = useState(state.settings.website || "https://hasta-travel.demo.kalsara.id");
+  const [origin, setOrigin] = useState(state.settings.website || "https://travel-umroh.demo.kalsara.id");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -1031,7 +1031,7 @@ export function AgentPromosi() {
   const [copied, setCopied] = useState<string | null>(null);
   const [selectedPkgId, setSelectedPkgId] = useState(() => state.packages.find(p => p.status === "Terbit")?.id ?? state.hajjPackages.find(h => h.status === "Open")?.id ?? "");
   const [brochureTarget, setBrochureTarget] = useState<{ type: ProductType; id: string; name: string } | null>(null);
-  const [origin, setOrigin] = useState(state.settings.website || "https://hasta-travel.demo.kalsara.id");
+  const [origin, setOrigin] = useState(state.settings.website || "https://travel-umroh.demo.kalsara.id");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
