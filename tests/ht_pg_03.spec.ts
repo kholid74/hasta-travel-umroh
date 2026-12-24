@@ -29,6 +29,28 @@ test.describe("HT-PG-03 Pricing Guide & Domain Migration", () => {
     const robotsMeta = await page.locator('meta[name="robots"]').getAttribute("content");
     expect(robotsMeta).toBe("noindex, nofollow");
 
+    // Header refinement verification (NusaVista match + warm ivory + forest green CTA)
+    const header = page.locator("header.bar");
+    await expect(header).toHaveCSS("background-color", "rgb(255, 254, 250)");
+    const logo = header.locator("img.brand-logo");
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveAttribute("src", "/images/kalsara-studio-logo.webp");
+    const logoDims = await logo.evaluate((img: HTMLImageElement) => ({
+      complete: img.complete,
+      naturalWidth: img.naturalWidth,
+      naturalHeight: img.naturalHeight,
+      renderedWidth: Math.round(img.getBoundingClientRect().width),
+    }));
+    expect(logoDims.complete).toBe(true);
+    expect(logoDims.naturalWidth).toBe(2048);
+    expect(logoDims.naturalHeight).toBe(663);
+    expect(logoDims.renderedWidth).toBe(139);
+    await expect(header.locator(".brand-divider")).toBeVisible();
+    await expect(header.locator(".brand-label")).toContainText("Umroh & Haji");
+    await expect(header.locator(".brand-label")).toContainText("Panduan Harga");
+    const headerCta = header.locator(".navlinks a.button");
+    await expect(headerCta).toHaveCSS("background-color", "rgb(23, 55, 46)");
+
     // Title and hero
     await expect(page).toHaveTitle("Panduan Harga Umroh & Haji — Kalsara");
     await expect(page.locator("h1")).toContainText("Teknologi yang mendukung setiap perjalanan ibadah.");
@@ -55,36 +77,47 @@ test.describe("HT-PG-03 Pricing Guide & Domain Migration", () => {
       expect(href.startsWith(`https://wa.me/${company.whatsapp}?text=`)).toBe(true);
     }
 
+    // Capture default desktop fold & full-page screenshots at top of page
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "pricing-guide-1440-fold.png"), fullPage: false });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "pricing-guide-1440-full.png"), fullPage: true });
+
     // Verify FAQ expand/collapse
     const firstFaq = page.locator(".faq details").first();
     await expect(firstFaq).not.toHaveAttribute("open", "");
     await firstFaq.locator("summary").click();
     await expect(firstFaq).toHaveAttribute("open", "");
     await expect(firstFaq.locator("p")).toBeVisible();
-    await firstFaq.locator("summary").click();
-    await expect(firstFaq).not.toHaveAttribute("open", "");
-
-    // Open first FAQ briefly for visual check, then close? Capture closed default full page + open FAQ
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "pricing-guide-1440-fold.png"), fullPage: false });
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "pricing-guide-1440-full.png"), fullPage: true });
-    await firstFaq.locator("summary").click();
     await firstFaq.scrollIntoViewIfNeeded();
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "pricing-guide-faq-open.png"), fullPage: false });
+    await firstFaq.locator("summary").click();
+    await expect(firstFaq).not.toHaveAttribute("open", "");
 
     // Responsive overflow check across breakpoints
     for (const vp of [
       { width: 1440, height: 900, save: false },
       { width: 768, height: 1024, save: true },
       { width: 390, height: 844, save: true },
-      { width: 360, height: 800, save: false },
+      { width: 360, height: 800, save: true },
     ]) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto("/pricing-guide");
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `horizontal overflow at ${vp.width}px`).toBeLessThanOrEqual(0);
+      if (vp.width === 390) {
+        const w = await page.locator("img.brand-logo").evaluate((el) => Math.round(el.getBoundingClientRect().width));
+        expect(w).toBe(114);
+        await expect(page.locator(".brand-divider")).toBeVisible();
+      }
+      if (vp.width === 360) {
+        await expect(page.locator(".brand-divider")).toBeHidden();
+        await expect(page.locator(".brand-label")).toBeHidden();
+      }
       if (vp.save) {
         await page.screenshot({ path: path.join(SCREENSHOT_DIR, `pricing-guide-${vp.width}-fold.png`), fullPage: false });
-        await page.screenshot({ path: path.join(SCREENSHOT_DIR, `pricing-guide-${vp.width}-full.png`), fullPage: true });
+        if (vp.width !== 360) {
+          await page.screenshot({ path: path.join(SCREENSHOT_DIR, `pricing-guide-${vp.width}-full.png`), fullPage: true });
+        }
       }
     }
   });
